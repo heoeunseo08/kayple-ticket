@@ -4,7 +4,7 @@
 
 ```
 app/  Flutter (Android) — MVC, 자세한 구조는 app/ARCHITECTURE.md
-web/  React + Vite + TypeScript (모바일 폭)
+web/  React + Vite + TypeScript (모바일 폭) — 기능별 폴더 + 커스텀 훅, 자세한 구조는 web/ARCHITECTURE.md
 ```
 
 ## 실행 · 빌드
@@ -14,6 +14,7 @@ web/  React + Vite + TypeScript (모바일 폭)
 cd web
 npm install
 npm run dev        # http://localhost:5173
+npm test           # 로직 단위 테스트 (vitest)
 npm run build      # dist/ 생성 (정적 파일, HashRouter 라 어느 정적 호스팅이든 그대로 배포 가능)
 ```
 

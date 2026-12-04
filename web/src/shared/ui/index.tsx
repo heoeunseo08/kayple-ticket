@@ -1,7 +1,8 @@
+// 공통 UI: 머리줄, 로딩, 오류, 상태 배지, 포스터, 프로필 아이콘
 import { Link, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import type { Status } from './api';
-import { statusLabel } from './api';
+import type { Status } from '../../features/tickets/types';
+import { statusLabel } from '../lib/format';
 
 export function Header({ title, back, right }: { title?: string; back?: boolean; right?: ReactNode }) {
   const nav = useNavigate();
@@ -30,7 +31,7 @@ export function Poster({ url, title, className = '' }: { url: string | null; tit
 }
 
 /** 내 프로필 아이콘 (Figma 앱바의 icon/profile 과 같은 SVG) */
-export const PROFILE_ICON_PATHS = (
+const PROFILE_ICON_PATHS = (
   <>
     <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2" />
     <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

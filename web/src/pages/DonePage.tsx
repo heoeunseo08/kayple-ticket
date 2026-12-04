@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { api, ApiError, kst, won, type Reservation } from '../api';
-import { ErrorBox, Header, Poster, Spinner } from '../ui';
+import type { ApiError } from '../shared/api/client';
+import { kst, won } from '../shared/lib/format';
+import { ErrorBox, Header, Poster, Spinner } from '../shared/ui';
+import { reservationsApi } from '../features/reservations/api';
+import type { Reservation } from '../features/reservations/types';
 
-export default function Done() {
+export default function DonePage() {
   const { id = '' } = useParams();
+  // 상세에서 넘겨준 예약이 있으면 그대로 쓰고, 새로고침 등으로 없으면 다시 불러온다
   const passed = (useLocation().state as { reservation?: Reservation } | null)?.reservation;
   const [r, setR] = useState<Reservation | null>(passed ?? null);
   const [err, setErr] = useState('');
-  const load = () => { setErr(''); api.reservation(id).then(setR).catch((e: ApiError) => setErr(e.message)); };
-  useEffect(() => { if (!passed) load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const load = useCallback(() => { setErr(''); reservationsApi.get(id).then(setR).catch((e: ApiError) => setErr(e.message)); }, [id]);
+  useEffect(() => { if (!passed) load(); }, [passed, load]);
 
   return (
     <>
