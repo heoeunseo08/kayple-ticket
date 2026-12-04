@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
-import 'api.dart';
-import 'screens/home.dart';
+import 'services/session.dart';
+import 'views/home_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

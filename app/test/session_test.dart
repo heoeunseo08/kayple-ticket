@@ -1,7 +1,9 @@
 // 로그인 상태 저장(SharedPreferences 목) 과 네트워크 없이 끝나는 Api 동작
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ticket_app/api.dart';
+import 'package:ticket_app/models/user.dart';
+import 'package:ticket_app/services/api_client.dart';
+import 'package:ticket_app/services/session.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

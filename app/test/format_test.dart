@@ -1,6 +1,6 @@
 // 표시 도우미 단위 테스트: 금액(won), 한국 시각(kst), 상태 이름(statusLabel)
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ticket_app/api.dart';
+import 'package:ticket_app/utils/format.dart';
 
 void main() {
   group('won() 금액 표시', () {

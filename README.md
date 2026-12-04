@@ -3,7 +3,7 @@
 케이플 과제. 같은 백엔드(`https://ticket.recruit.kayple.com`)로 같은 기능을 두 플랫폼에 구현했습니다.
 
 ```
-app/  Flutter (Android)
+app/  Flutter (Android) — MVC, 자세한 구조는 app/ARCHITECTURE.md
 web/  React + Vite + TypeScript (모바일 폭)
 ```
 

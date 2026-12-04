@@ -1,11 +1,13 @@
+// Model 계층의 데이터 소스.
 // API client: 타임아웃, 일시 오류 재시도(GET·Idempotency-Key POST), 토큰 자동 갱신, 한국어 오류 메시지
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../models/reservation.dart';
+import '../models/ticket.dart';
+import '../models/user.dart';
+import 'session.dart';
 
 const baseUrl = 'https://ticket.recruit.kayple.com';
 
@@ -19,116 +21,6 @@ class ApiError implements Exception {
       (data['fields'] as Map?)?.map((k, v) => MapEntry('$k', '$v')) ?? {};
   @override
   String toString() => message;
-}
-
-class Ticket {
-  final String id, title, category, categoryName, venue, status;
-  final String? posterUrl, nextShowAt;
-  final int minPrice, remaining;
-  final int? rank;
-  Ticket.fromJson(Map<String, dynamic> j)
-      : id = j['id'],
-        title = j['title'] ?? '',
-        category = j['category'] ?? '',
-        categoryName = j['categoryName'] ?? '',
-        venue = j['venue'] ?? '',
-        status = j['status'] ?? 'ON_SALE',
-        posterUrl = j['posterUrl'],
-        nextShowAt = j['nextShowAt'],
-        minPrice = j['minPrice'] ?? 0,
-        remaining = j['remaining'] ?? 0,
-        rank = j['rank'];
-}
-
-class Show {
-  final String id, startsAt;
-  final int price, remaining;
-  Show.fromJson(Map<String, dynamic> j)
-      : id = j['id'],
-        startsAt = j['startsAt'],
-        price = j['price'] ?? 0,
-        remaining = j['remaining'] ?? 0;
-}
-
-class TicketDetail extends Ticket {
-  final String description, notice;
-  final int maxPerOrder;
-  final String? saleOpensAt;
-  final List<Show> shows;
-  TicketDetail.fromJson(super.j)
-      : description = j['description'] ?? '',
-        notice = j['notice'] ?? '',
-        maxPerOrder = j['maxPerOrder'] ?? 4,
-        saleOpensAt = j['saleOpensAt'],
-        shows = ((j['shows'] as List?) ?? []).map((e) => Show.fromJson(e)).toList(),
-        super.fromJson();
-}
-
-class Reservation {
-  final String id, status, createdAt, ticketTitle, venue, showStartsAt;
-  final String? posterUrl;
-  final int quantity, totalPrice;
-  Reservation.fromJson(Map<String, dynamic> j)
-      : id = j['id'],
-        status = j['status'] ?? 'CONFIRMED',
-        createdAt = j['createdAt'] ?? '',
-        ticketTitle = j['ticket']?['title'] ?? '',
-        venue = j['ticket']?['venue'] ?? '',
-        posterUrl = j['ticket']?['posterUrl'],
-        showStartsAt = j['show']?['startsAt'] ?? '',
-        quantity = j['quantity'] ?? 0,
-        totalPrice = j['totalPrice'] ?? 0;
-}
-
-class UserInfo {
-  final String id, username, name, phone, createdAt;
-  UserInfo.fromJson(Map<String, dynamic> j)
-      : id = j['id'] ?? '',
-        username = j['username'] ?? '',
-        name = j['name'] ?? '',
-        phone = j['phone'] ?? '',
-        createdAt = j['createdAt'] ?? '';
-  Map<String, dynamic> toJson() => {'id': id, 'username': username, 'name': name, 'phone': phone, 'createdAt': createdAt};
-}
-
-/// 로그인 상태. 화면은 이 객체를 listen 한다.
-class Session extends ChangeNotifier {
-  static final Session instance = Session._();
-  Session._();
-  static const _key = 'kayple.auth';
-  String? accessToken, refreshToken;
-  UserInfo? user;
-  bool get loggedIn => accessToken != null && user != null;
-
-  Future<void> load() async {
-    final p = await SharedPreferences.getInstance();
-    final s = p.getString(_key);
-    if (s == null) return;
-    try {
-      final j = jsonDecode(s);
-      accessToken = j['accessToken'];
-      refreshToken = j['refreshToken'];
-      user = UserInfo.fromJson(j['user']);
-    } catch (_) {}
-    notifyListeners();
-  }
-
-  Future<void> set(String at, String rt, UserInfo? u) async {
-    accessToken = at;
-    refreshToken = rt;
-    if (u != null) user = u;
-    notifyListeners();
-    final p = await SharedPreferences.getInstance();
-    await p.setString(_key, jsonEncode({'accessToken': at, 'refreshToken': rt, 'user': user?.toJson()}));
-  }
-
-  Future<void> clear() async {
-    accessToken = refreshToken = null;
-    user = null;
-    notifyListeners();
-    final p = await SharedPreferences.getInstance();
-    await p.remove(_key);
-  }
 }
 
 class Api {
@@ -264,27 +156,4 @@ class Api {
 
   static Future<List<Reservation>> myReservations() async =>
       ((await _request('/v1/me/reservations', auth: true))['items'] as List).map((e) => Reservation.fromJson(e)).toList();
-}
-
-// ---------- 표시 도우미 ----------
-final _won = NumberFormat('#,###', 'ko_KR');
-String won(int n) => n == 0 ? '무료' : '${_won.format(n)}원';
-
-/// UTC → 한국 시각(UTC+9, 서머타임 없음)
-String kst(String iso, {bool year = false}) {
-  final d = DateTime.parse(iso).toUtc().add(const Duration(hours: 9));
-  const wd = ['월', '화', '수', '목', '금', '토', '일'];
-  final hm = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-  return '${year ? '${d.year}년 ' : ''}${d.month}월 ${d.day}일 (${wd[d.weekday - 1]}) $hm';
-}
-
-const statusLabel = {'ON_SALE': '판매 중', 'SOLD_OUT': '매진', 'COMING_SOON': '오픈 예정'};
-
-/// 01012345678 → 010-****-5678
-String maskPhone(String p) => p.length == 11 ? '${p.substring(0, 3)}-****-${p.substring(7)}' : p;
-
-/// UTC → 한국 날짜 2026.12.01
-String kstDate(String iso) {
-  final d = DateTime.parse(iso).toUtc().add(const Duration(hours: 9));
-  return '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
 }

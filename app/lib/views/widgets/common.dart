@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'theme.dart';
-import 'api.dart';
+import '../../theme.dart';
+import '../../utils/format.dart';
 
 class Poster extends StatelessWidget {
   final String? url;

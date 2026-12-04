@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ticket_app/theme.dart';
-import 'package:ticket_app/widgets.dart';
+import 'package:ticket_app/views/widgets/common.dart';
 
 Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: Center(child: child)));
 

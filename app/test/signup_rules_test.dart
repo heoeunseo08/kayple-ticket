@@ -1,6 +1,6 @@
 // 회원가입 입력 규칙 (API 문서 "회원가입" 입력 규칙 표)
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ticket_app/screens/signup.dart';
+import 'package:ticket_app/utils/validators.dart';
 
 void main() {
   group('연락처: 숫자만 11자리, 010으로 시작', () {

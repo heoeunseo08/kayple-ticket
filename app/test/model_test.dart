@@ -1,6 +1,10 @@
 // 모델 fromJson·ApiError 단위 테스트 (API 문서의 응답 예시 기준)
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ticket_app/api.dart';
+import 'package:ticket_app/models/reservation.dart';
+import 'package:ticket_app/models/ticket.dart';
+import 'package:ticket_app/models/user.dart';
+import 'package:ticket_app/services/api_client.dart';
+import 'package:ticket_app/utils/format.dart';
 
 void main() {
   group('Ticket.fromJson', () {

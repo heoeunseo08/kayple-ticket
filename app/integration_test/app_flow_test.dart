@@ -15,10 +15,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:ticket_app/api.dart';
+import 'package:ticket_app/services/session.dart';
 import 'package:ticket_app/main.dart';
-import 'package:ticket_app/screens/detail.dart';
-import 'package:ticket_app/screens/home.dart';
+import 'package:ticket_app/views/detail_view.dart';
+import 'package:ticket_app/views/home_view.dart';
 
 /// 판매 중이고 1회 최대 4매, 회차별 좌석이 넉넉한 티켓 (과제 공통 데이터 tk_1001)
 const ticketId = 'tk_1001';

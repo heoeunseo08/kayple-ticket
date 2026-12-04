@@ -1,8 +1,8 @@
 // 네트워크 없이 확인할 수 있는 화면 검증: 로그인 빈 값, 회원가입 입력 안내
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ticket_app/screens/login.dart';
-import 'package:ticket_app/screens/signup.dart';
+import 'package:ticket_app/views/login_view.dart';
+import 'package:ticket_app/views/signup_view.dart';
 
 Future<void> open(WidgetTester t, Widget screen) async {
   t.view.physicalSize = const Size(800, 2400);
