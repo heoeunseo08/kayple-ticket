@@ -179,3 +179,11 @@ class _SignupState extends State<SignupScreen> {
     );
   }
 }
+
+// 테스트에서 가입 입력 규칙을 확인하려고 공개한 함수 (화면 동작은 위의 규칙 그대로)
+@visibleForTesting
+bool isValidPhone(String v) => _rePhone.hasMatch(v);
+@visibleForTesting
+bool isValidUsername(String v) => _reUser.hasMatch(v);
+@visibleForTesting
+bool isValidPassword(String v) => _rePw(v);
