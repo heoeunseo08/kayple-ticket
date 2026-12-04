@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>티켓 예약 기능 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f7f7f5,#15171a);
+  --card:light-dark(#ffffff,#1d2024);
+  --ink:light-dark(#1b1d21,#e6e7e9);
+  --muted:light-dark(#5d636c,#a2a8b0);
+  --line:light-dark(#e2e3e1,#30343a);
+  --soft:light-dark(#f1f2f0,#23272c);
+  --accent:light-dark(#0b6b6b,#5cc4bb);
+  --accent-soft:light-dark(#e5f2f1,#1b302f);
+  --warn:light-dark(#8a5a00,#e3b45c);
+  --warn-soft:light-dark(#fbf3e2,#2e2615);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;font-size:15.5px;line-height:1.72;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 80px}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.65rem;line-height:1.35;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.92rem;margin:0}
+h2{font-size:1.28rem;margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-top:60px}
+h3{font-size:1.06rem;margin:30px 0 8px;scroll-margin-top:60px}
+h4{font-size:.95rem;margin:16px 0 6px;color:var(--muted);font-weight:700}
+p{margin:8px 0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;font-size:.82rem;line-height:1.55}
+pre code{background:none;padding:0;font-size:inherit}
+ul,ol{padding-left:1.3em;margin:8px 0}
+li{margin:3px 0}
+.summary{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:16px 18px;margin:20px 0}
+.summary p{margin:6px 0}
+.theme-btn{font:inherit;font-size:.85rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+nav.toc{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);margin:18px -18px 0;padding:8px 18px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+nav.toc a{display:inline-block;margin-right:16px;font-size:.9rem;text-decoration:none;color:var(--muted);padding:2px 0}
+nav.toc a:hover{color:var(--accent)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:.9rem;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700}
+tr:last-child td{border-bottom:0}
+.ok{color:var(--accent);font-weight:700}
+.no{color:var(--warn);font-weight:700}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:4px;padding:0 6px;margin-right:4px;border:1px solid var(--line);color:var(--muted)}
+.tag.web,.tag.app{border-color:var(--accent);color:var(--accent)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.cmp>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cmp>div>h4{margin:0 0 6px;color:var(--accent)}
+.cmp ul{margin:4px 0}
+.why{background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:.92rem}
+.why b{color:var(--accent)}
+blockquote{margin:6px 0;padding:2px 0 2px 12px;border-left:3px solid var(--accent);color:var(--ink)}
+.note{background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:.92rem}
+.note b{color:var(--warn)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+figure{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+figure svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:8px;text-align:center}
+.svg-node{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.svg-key{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.svg-t{fill:var(--ink);font-size:13.5px;font-weight:700;font-family:'Noto Sans KR',sans-serif}
+.svg-s{fill:var(--muted);font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.svg-l{fill:var(--accent);font-size:11.5px;font-weight:700;font-family:'Noto Sans KR',sans-serif}
+.svg-a{stroke:var(--accent);stroke-width:1.6;fill:none}
+.svg-d{stroke:var(--muted);stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+.svg-head{fill:var(--accent)}
+@media (max-width:640px){
+  body{font-size:15px}
+  .cmp{grid-template-columns:1fr}
+  h1{font-size:1.4rem}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack thead{display:none}
+  table.stack tr{border-bottom:1px solid var(--line);padding:6px 0}
+  table.stack tr:last-child{border-bottom:0}
+  table.stack td{border:0;padding:4px 12px}
+  table.stack td::before{content:attr(data-label);display:block;font-size:.76rem;font-weight:700;color:var(--muted)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>티켓 예약 기능 정리</h1>
+    <p class="sub">케이플 채용 과제 · Flutter 앱과 React 웹 · 공통 API <code>https://ticket.recruit.kayple.com</code> · 2026-12-04 기준</p>
+  </div>
+  <button class="theme-btn" type="button" id="themeBtn" aria-label="화면 밝기 전환">밝게/어둡게</button>
+</header>
+
+<section id="summary" class="summary">
+  <p><b>결론.</b> 과제 원문의 기능 7가지(메인 목록, 상세·총액, 비로그인 예약 후 복귀, 문자 인증 회원가입, 로그인·로그아웃, 예약 완료·내 예약, 불안정한 API 대응)를 웹과 앱 모두 코드로 구현했습니다. 두 플랫폼은 같은 구조의 API 클라이언트(<code>web/src/api.ts</code>, <code>app/lib/api.dart</code>)를 두고, 10초 타임아웃, 안전한 요청만 재시도, 예약에 <code>Idempotency-Key</code>, 토큰 갱신 한 번만 하기를 똑같이 적용했습니다. 웹은 실제 API를 상대로 브라우저 E2E 흐름(가입부터 재로그인까지)을 통과했고, 앱은 정적 검사와 release APK 빌드까지만 확인했습니다. <b>앱을 실기기나 에뮬레이터에서 실행해 본 적은 아직 없습니다.</b> 웹 배포, GitHub 공개, 제출 양식 작성은 남아 있습니다.</p>
+</section>
+
+<table class="stack" aria-label="현재 상태">
+  <thead><tr><th>항목</th><th>웹 (React, VS Code)</th><th>앱 (Flutter, Android Studio)</th></tr></thead>
+  <tbody>
+    <tr><td data-label="항목">기능 구현</td><td data-label="웹"><span class="ok">완료</span> · 화면 6개 (<code>pages/Home|Detail|Login|Signup|Done|My.tsx</code>)</td><td data-label="앱"><span class="ok">완료</span> · 화면 6개 (<code>screens/home|detail|login|signup|done|my.dart</code>)</td></tr>
+    <tr><td data-label="항목">정적 검사·빌드</td><td data-label="웹">빌드 스크립트 <code>tsc -b &amp;&amp; vite build</code>, <code>dist/</code> 있음 (E2E가 이 빌드를 <code>localhost:4173</code>에서 띄워 실행)</td><td data-label="앱"><span class="ok">확인</span> · <code>flutter analyze</code> 오류 0 (material.dart deprecated info 8건) · <code>flutter build apk --release</code> 성공, 51.0MB</td></tr>
+    <tr><td data-label="항목">실제 흐름 검증</td><td data-label="웹"><span class="ok">확인</span> · Playwright Chromium 390×844, 실제 API 상대로 메인→상세→로그인→가입→복귀→예약→완료→내 예약→로그아웃→재로그인 통과</td><td data-label="앱"><span class="no">미확인</span> · 실기기·에뮬레이터 실행 안 함</td></tr>
+    <tr><td data-label="항목">배포·제출</td><td data-label="웹"><span class="no">남음</span> · 배포 URL 없음</td><td data-label="앱"><span class="no">남음</span> · APK는 저장소 루트 <code>ticket-app-release.apk</code>로 있음, 양식 첨부 전</td></tr>
+    <tr><td data-label="항목">테스트 코드</td><td data-label="웹"><span class="no">없음</span> (E2E 스크립트는 저장소 밖 임시 폴더)</td><td data-label="앱"><span class="no">없음</span> (<code>app/test/</code> 비어 있음)</td></tr>
+  </tbody>
+</table>
+
+<nav class="toc" aria-label="섹션">
+  <a href="#summary">요약</a><a href="#flow">사용자 흐름</a><a href="#f-home">메인</a><a href="#f-detail">상세</a><a href="#f-return">로그인 후 복귀</a><a href="#f-signup">회원가입</a><a href="#f-auth">로그인·토큰</a><a href="#f-reserve">예약·완료</a><a href="#f-my">내 예약</a><a href="#f-net">불안정 API</a><a href="#f-format">시각·금액</a><a href="#basis">근거 모음</a><a href="#verify">검증 결과</a><a href="#next">남은 일</a>
+</nav>
+
+<!-- ============ 흐름 ============ -->
+<h2 id="flow">사용자 흐름과 호출되는 API</h2>
+<p>두 플랫폼의 화면 순서는 같습니다. 다른 점은 화면을 옮기는 방법입니다. 웹은 <code>HashRouter</code>(<code>web/src/main.tsx</code>)의 주소(<code>#/tickets/:id?show=…&amp;qty=…</code>)로 상태를 옮기고, 앱은 <code>Navigator</code> 스택에 화면을 쌓았다가 꺼내는 방식으로 상태를 유지합니다.</p>
+
+<figure>
+<svg viewBox="0 0 400 772" role="img" aria-label="메인에서 내 예약까지의 화면 흐름과 API">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="svg-head"/></marker>
+  </defs>
+  <!-- 1 메인 -->
+  <rect x="20" y="10" width="360" height="60" rx="8" class="svg-node"/>
+  <text x="34" y="35" class="svg-t">메인 · 인기 티켓 / 전체 티켓</text>
+  <text x="34" y="56" class="svg-s">GET /v1/tickets/popular · GET /v1/tickets</text>
+  <path d="M200 70 V88" class="svg-a" marker-end="url(#ah)"/>
+  <!-- 2 상세 -->
+  <rect x="20" y="90" width="360" height="60" rx="8" class="svg-node"/>
+  <text x="34" y="115" class="svg-t">티켓 상세 · 회차·매수 → 총 결제 금액</text>
+  <text x="34" y="136" class="svg-s">GET /v1/tickets/{id} (총액은 화면에서 계산)</text>
+  <path d="M200 150 V168" class="svg-a" marker-end="url(#ah)"/>
+  <!-- 3 분기 -->
+  <polygon points="200,170 310,200 200,230 90,200" class="svg-key"/>
+  <text x="200" y="205" text-anchor="middle" class="svg-t">예약하기 · 로그인?</text>
+  <text x="112" y="248" class="svg-l">아니오 (로그인 화면으로)</text>
+  <text x="322" y="192" class="svg-l">예</text>
+  <path d="M105 226 V258" class="svg-a" marker-end="url(#ah)"/>
+  <path d="M310 200 H392 V490 H382" class="svg-a" marker-end="url(#ah)"/>
+  <!-- 4 로그인 / 회원가입 -->
+  <rect x="20" y="260" width="170" height="60" rx="8" class="svg-node"/>
+  <text x="32" y="285" class="svg-t">로그인</text>
+  <text x="32" y="306" class="svg-s">POST /v1/auth/login</text>
+  <rect x="206" y="260" width="174" height="96" rx="8" class="svg-node"/>
+  <text x="216" y="283" class="svg-t">회원가입 · 문자 인증</text>
+  <text x="216" y="302" class="svg-s">/v1/auth/phone/request</text>
+  <text x="216" y="318" class="svg-s">/v1/auth/phone/verify</text>
+  <text x="216" y="334" class="svg-s">check-username</text>
+  <text x="216" y="350" class="svg-s">POST /v1/auth/signup</text>
+  <path d="M190 290 H204" class="svg-a" marker-end="url(#ah)"/>
+  <path d="M105 320 V378" class="svg-a" marker-end="url(#ah)"/>
+  <path d="M293 356 V378" class="svg-a" marker-end="url(#ah)"/>
+  <!-- 5 복귀 -->
+  <rect x="20" y="380" width="360" height="56" rx="8" class="svg-key"/>
+  <text x="34" y="404" class="svg-t">보던 상세로 복귀 · 고른 회차·매수 유지</text>
+  <text x="34" y="424" class="svg-s">웹: from 주소로 replace · 앱: pop(true)</text>
+  <path d="M200 436 V458" class="svg-a" marker-end="url(#ah)"/>
+  <!-- 6 예약 -->
+  <rect x="20" y="460" width="360" height="60" rx="8" class="svg-node"/>
+  <text x="34" y="485" class="svg-t">예약 요청</text>
+  <text x="34" y="506" class="svg-s">POST /v1/reservations + Idempotency-Key</text>
+  <path d="M200 520 V538" class="svg-a" marker-end="url(#ah)"/>
+  <!-- 7 완료 -->
+  <rect x="20" y="540" width="360" height="60" rx="8" class="svg-node"/>
+  <text x="34" y="565" class="svg-t">예약 완료</text>
+  <text x="34" y="586" class="svg-s">응답 객체 전달 (웹은 새로 열면 GET /v1/reservations/{id})</text>
+  <path d="M200 600 V618" class="svg-a" marker-end="url(#ah)"/>
+  <!-- 8 내 예약 -->
+  <rect x="20" y="620" width="360" height="60" rx="8" class="svg-node"/>
+  <text x="34" y="645" class="svg-t">내 예약 · 로그아웃</text>
+  <text x="34" y="666" class="svg-s">GET /v1/me/reservations · POST /v1/auth/logout</text>
+  <!-- 공통 -->
+  <rect x="20" y="704" width="360" height="58" rx="8" class="svg-d"/>
+  <text x="34" y="727" class="svg-t">로그인이 필요한 모든 요청 공통</text>
+  <text x="34" y="747" class="svg-s">401 TOKEN_EXPIRED → /v1/auth/refresh 1회 → 재요청</text>
+</svg>
+<figcaption>화면 흐름. 강조 테두리 상자는 과제가 특히 요구한 “로그인 확인”과 “보던 상세로 복귀” 단계입니다.</figcaption>
+</figure>
+
+<h3>단계별 담당 파일</h3>
+<table class="stack">
+  <thead><tr><th>단계</th><th>웹</th><th>앱</th><th>API</th></tr></thead>
+  <tbody>
+    <tr><td data-label="단계">메인</td><td data-label="웹"><code>pages/Home.tsx</code> <code>Home</code> (라우트 <code>/</code>)</td><td data-label="앱"><code>screens/home.dart</code> <code>HomeScreen</code> (<code>main.dart</code>의 <code>home:</code>)</td><td data-label="API"><code>GET /v1/tickets/popular</code>, <code>GET /v1/tickets?limit=10&amp;category=&amp;cursor=</code></td></tr>
+    <tr><td data-label="단계">상세</td><td data-label="웹"><code>pages/Detail.tsx</code> <code>Detail</code> (<code>/tickets/:id</code>)</td><td data-label="앱"><code>screens/detail.dart</code> <code>DetailScreen</code> / <code>_DetailState</code></td><td data-label="API"><code>GET /v1/tickets/{id}</code></td></tr>
+    <tr><td data-label="단계">로그인</td><td data-label="웹"><code>pages/Login.tsx</code> <code>Login</code>, <code>safeFrom</code></td><td data-label="앱"><code>screens/login.dart</code> <code>LoginScreen(reason: true)</code></td><td data-label="API"><code>POST /v1/auth/login</code></td></tr>
+    <tr><td data-label="단계">회원가입</td><td data-label="웹"><code>pages/Signup.tsx</code> <code>Signup</code></td><td data-label="앱"><code>screens/signup.dart</code> <code>SignupScreen</code></td><td data-label="API"><code>POST /v1/auth/phone/request</code>, <code>POST /v1/auth/phone/verify</code>, <code>GET /v1/auth/check-username</code>, <code>POST /v1/auth/signup</code></td></tr>
+    <tr><td data-label="단계">예약</td><td data-label="웹"><code>Detail.tsx</code>의 <code>reserve</code> → <code>api.reserve</code></td><td data-label="앱"><code>detail.dart</code>의 <code>_reserve</code> → <code>Api.reserve</code></td><td data-label="API"><code>POST /v1/reservations</code> (+ <code>Idempotency-Key</code>)</td></tr>
+    <tr><td data-label="단계">예약 완료</td><td data-label="웹"><code>pages/Done.tsx</code> <code>Done</code> (<code>/reservations/:id/done</code>, <code>RequireAuth</code>)</td><td data-label="앱"><code>screens/done.dart</code> <code>DoneScreen(reservation:)</code></td><td data-label="API">웹만, state가 없을 때 <code>GET /v1/reservations/{id}</code></td></tr>
+    <tr><td data-label="단계">내 예약</td><td data-label="웹"><code>pages/My.tsx</code> <code>My</code> (<code>/my</code>, <code>RequireAuth</code>)</td><td data-label="앱"><code>screens/my.dart</code> <code>MyScreen</code></td><td data-label="API"><code>GET /v1/me/reservations</code>, <code>POST /v1/auth/logout</code></td></tr>
+    <tr><td data-label="단계">공통</td><td data-label="웹"><code>api.ts</code> <code>request</code>, <code>refreshTokens</code> · <code>useSession.ts</code> · <code>ui.tsx</code></td><td data-label="앱"><code>api.dart</code> <code>Api._request</code>, <code>Api._refresh</code>, <code>Session</code> · <code>widgets.dart</code></td><td data-label="API"><code>POST /v1/auth/refresh</code></td></tr>
+  </tbody>
+</table>
+<p class="small muted">웹의 <code>App.tsx</code>는 그 밖의 주소를 모두 <code>/</code>로 보냅니다(<code>path="*"</code>). 앱의 화면 이동은 모두 <code>Navigator.push</code> / <code>pushReplacement</code> / <code>popUntil</code>로 이루어지며 이름 붙인 라우트는 쓰지 않습니다.</p>
+
+<!-- ============ 기능별 ============ -->
+<h2 id="features">기능별 구성: 웹과 앱</h2>
+
+<h3 id="f-home">메인: 인기 티켓과 전체 목록</h3>
+<div class="cmp">
+  <div><h4>웹 · <code>pages/Home.tsx</code></h4>
+    <ul>
+      <li><code>loadPopular</code>가 <code>api.popular()</code>를 불러 <code>.hscroll</code> 가로 스크롤 카드로 보여 주고, 포스터 위에 <code>rank</code>를 겹쳐 표시.</li>
+      <li><code>loadList(reset, cursor)</code>가 <code>api.tickets(cursor, category)</code>를 부름. 카테고리 칩(<code>CATS</code>: 전체/콘서트/뮤지컬/전시/스포츠)을 바꾸면 목록을 비우고 처음부터.</li>
+      <li>다음 쪽은 <b>“더 보기” 버튼</b>(<code>nextCursor</code>가 있을 때만). 이미 받은 <code>id</code>는 <code>Set</code>으로 걸러 중복 방지.</li>
+      <li>판매 중이 아닌 티켓은 <code>.row.dim</code>(투명도 0.6). 인기·목록 각각 <code>Spinner</code> / <code>ErrorBox</code>(다시 시도) / 빈 상태.</li>
+      <li>헤더 오른쪽은 <code>useSession()</code>에 따라 “내 예약” 또는 “로그인”.</li>
+    </ul>
+  </div>
+  <div><h4>앱 · <code>screens/home.dart</code></h4>
+    <ul>
+      <li><code>_loadPopular</code> → <code>Api.popular()</code>, 가로 <code>ListView.separated</code>, <code>Stack</code>으로 포스터 위에 순위 숫자.</li>
+      <li><code>_loadList(reset:)</code> → <code>Api.tickets(cursor:, category:)</code>. 카테고리는 <code>ChoiceChip</code>.</li>
+      <li>다음 쪽은 <b>무한 스크롤</b>: <code>NotificationListener&lt;ScrollNotification&gt;</code>에서 끝 300px 전에 자동 요청. <code>RefreshIndicator</code>로 당겨서 새로고침.</li>
+      <li><code>_gen</code> 카운터로 카테고리를 바꾼 뒤 늦게 도착한 이전 응답을 버림.</li>
+      <li><code>Session.instance.addListener(_onSession)</code>로 로그인 상태가 바뀌면 AppBar 버튼(“내 예약”/“로그인”)을 다시 그림.</li>
+    </ul>
+  </div>
+</div>
+<div class="why"><b>근거</b>
+  <blockquote>메인 화면에 지금 인기 있는 티켓과 전체 티켓 목록이 보입니다.</blockquote>
+  <blockquote>티켓 목록입니다. 10개씩 나눠서 옵니다. … cursor: 다음 쪽을 받을 때 앞 응답의 nextCursor를 그대로 … nextCursor: 마지막 쪽이면 null</blockquote>
+  <blockquote>지금 인기 있는 티켓 6개입니다. 목록과 같은 항목에 rank(1~6)가 붙습니다.</blockquote>
+  <span class="small muted">과제 원문 “만들 기능” 1번, API 문서 <code>GET /v1/tickets</code>, <code>GET /v1/tickets/popular</code>. 카테고리 칩은 같은 항목의 <code>category</code> 쿼리(CONCERT, MUSICAL, EXHIBITION, SPORTS)를 그대로 쓴 것. 포스터가 없을 때 제목 두 글자로 대체하는 것(<code>ui.tsx</code> <code>Poster</code>, <code>widgets.dart</code> <code>Poster</code>)은 “posterUrl: 포스터가 없는 티켓은 null” 때문.</span>
+</div>
+
+<h3 id="f-detail">상세: 회차, 매수, 총 결제 금액</h3>
+<div class="cmp">
+  <div><h4>웹 · <code>pages/Detail.tsx</code></h4>
+    <ul>
+      <li>고른 회차와 매수를 컴포넌트 state가 아니라 <b><code>useSearchParams</code>의 <code>show</code>, <code>qty</code></b>에 둠. <code>update()</code>가 <code>setSp(next, { replace: true })</code>로 주소만 바꿔 기록이 쌓이지 않음.</li>
+      <li>매수 상한 <code>max = Math.min(t.maxPerOrder, show.remaining)</code>, 실제 매수 <code>q = Math.min(qty, Math.max(1, max))</code>. 총액 <code>show.price * q</code>.</li>
+      <li>남은 좌석 0이거나 판매 중이 아닌 회차 버튼은 <code>disabled</code>. <code>COMING_SOON</code>이면 <code>saleOpensAt</code>을 KST로 안내, <code>SOLD_OUT</code>이면 “모든 회차가 매진됐어요.”</li>
+      <li>하단 고정 <code>.bar</code>에 총 결제 금액과 버튼. 버튼 문구는 상태별로 “매진 / 오픈 예정 / 회차를 골라 주세요 / 예약하기”.</li>
+      <li><code>description</code>, <code>notice</code>는 <code>.pre</code>(<code>white-space:pre-line</code>)로 줄바꿈 유지.</li>
+    </ul>
+  </div>
+  <div><h4>앱 · <code>screens/detail.dart</code></h4>
+    <ul>
+      <li>선택은 <code>_DetailState</code>의 필드 <code>showId</code>, <code>qty</code>. 회차는 <code>_ShowTile</code>, 매수는 <code>IconButton.outlined</code> 두 개.</li>
+      <li><code>maxQty</code> getter가 <code>maxPerOrder</code>와 회차 <code>remaining</code> 중 작은 값으로 제한, <code>build</code>에서 <code>if (qty &gt; maxQty) qty = maxQty</code>.</li>
+      <li>총액 <code>won(s.price * qty)</code>을 <code>bottomNavigationBar</code>의 <code>SafeArea</code> 안에 고정 표시.</li>
+      <li>상태 안내는 <code>_Notice</code>, 비활성 회차는 <code>Opacity(0.45)</code> + <code>onTap: null</code>.</li>
+      <li><code>RefreshIndicator(onRefresh: _load)</code>로 좌석 수를 당겨서 새로 받을 수 있음.</li>
+    </ul>
+  </div>
+</div>
+<div class="why"><b>근거</b>
+  <blockquote>티켓을 누르면 상세 화면으로 갑니다. 회차와 매수를 고르면 총 결제 금액이 보입니다.</blockquote>
+  <blockquote>shows: 앞으로 2주 안의 회차. 회차마다 가격과 남은 좌석(remaining)이 다릅니다</blockquote>
+  <blockquote>상품과 회차마다 상태가 다릅니다.</blockquote>
+  <span class="small muted">총액을 회차별 <code>price</code> × 매수로 계산한 것은 회차마다 가격이 다르다는 문장 때문. 상한에 <code>maxPerOrder</code>를 쓴 것은 상세 응답의 <code>"maxPerOrder": 4</code> 필드와 예약 API의 “400 VALIDATION_ERROR 매수는 1~4”. 상태별 문구는 “status: ON_SALE(판매 중), SOLD_OUT(매진), COMING_SOON(오픈 예정)”, “saleOpensAt: 오픈 예정 티켓의 예매 오픈 시각”.</span>
+</div>
+
+<h3 id="f-return">비로그인 예약 → 로그인(또는 가입) → 보던 상세로 복귀</h3>
+<p>과제가 가장 구체적으로 요구한 부분입니다. 두 플랫폼이 방법을 다르게 골랐습니다.</p>
+<div class="cmp">
+  <div><h4>웹 · 상태를 주소에 담아 넘김</h4>
+    <ul>
+      <li><code>Detail.tsx</code> <code>reserve()</code>: <code>getSession()</code>이 없으면 <code>nav('/login', { state: { from: loc.pathname + loc.search } })</code>. <code>loc.search</code>에 <code>?show=…&amp;qty=…</code>가 들어 있으므로 선택이 함께 넘어감.</li>
+      <li><code>Login.tsx</code>: <code>safeFrom(loc.state)</code>로 <code>from</code>을 꺼냄. <code>/</code>로 시작하고 <code>/login</code>, <code>/signup</code>이 아닐 때만 받아들이고 나머지는 <code>/</code>. 로그인 성공 시 <code>nav(from, { replace: true })</code>.</li>
+      <li>회원가입 링크는 <code>&lt;Link to="/signup" replace state={{ from }}&gt;</code>로 <code>from</code>을 그대로 넘기고, <code>Signup.tsx</code>도 가입 성공 후 <code>nav(from, { replace: true })</code>.</li>
+      <li><code>replace</code>를 쓰므로 복귀 뒤 뒤로 가기를 눌러도 로그인 화면이 다시 나오지 않음.</li>
+      <li>복귀 후에는 사용자가 예약하기를 한 번 더 누름(자동 예약하지 않음). E2E에서 같은 주소·같은 총액으로 돌아온 것을 확인.</li>
+      <li><code>App.tsx</code> <code>RequireAuth</code>도 같은 방식(<code>Navigate</code> + <code>state.from</code>)으로 <code>/my</code>, 완료 화면을 보호.</li>
+    </ul>
+  </div>
+  <div><h4>앱 · 화면을 위에 쌓고 결과만 돌려받음</h4>
+    <ul>
+      <li><code>detail.dart</code> <code>_reserve()</code>: <code>Session.instance.loggedIn</code>이 아니면 <code>await Navigator.push&lt;bool&gt;(… LoginScreen(reason: true))</code>.</li>
+      <li><code>login.dart</code>: 로그인 성공 시 <code>Navigator.pop(context, true)</code>. 회원가입은 <code>_signup()</code>에서 <code>SignupScreen</code>을 다시 push하고, 가입 성공(<code>pop(true)</code>)을 받으면 로그인 화면도 <code>pop(true)</code>.</li>
+      <li>상세 화면은 스택 아래에 그대로 살아 있으므로 <b><code>_DetailState</code>의 <code>showId</code>, <code>qty</code>가 유지</b>됨. 따로 저장할 필요가 없음.</li>
+      <li>돌아오면 <code>SnackBar</code> “로그인했어요. 예약을 이어서 진행해 주세요.”를 띄우고 <b>자동 예약은 하지 않음</b>. 사용자가 금액을 확인하고 다시 누르게 한 의도된 선택.</li>
+    </ul>
+  </div>
+</div>
+<pre><code>// web/src/pages/Detail.tsx
+if (!getSession()) {
+  nav('/login', { state: { from: loc.pathname + loc.search } });
+  return;
+}
+
+// app/lib/screens/detail.dart
+final ok = await Navigator.push&lt;bool&gt;(context,
+    MaterialPageRoute(builder: (_) =&gt; const LoginScreen(reason: true)));
+if (ok != true || !mounted) return;</code></pre>
+<div class="why"><b>근거</b>
+  <blockquote>예약하기를 눌렀을 때 로그인하지 않은 상태면 로그인 화면으로 갑니다. 로그인이나 회원가입을 마치면 보던 티켓 상세 화면으로 돌아와 예약을 이어서 할 수 있어야 합니다.</blockquote>
+  <span class="small muted">과제 원문 “만들 기능” 3번과 화면 예시 6번 “로그인 뒤 보던 티켓 상세로 복귀”. “예약을 이어서 할 수 있어야” 한다는 문장을 “같은 선택 상태로 돌아온다”로 해석했고, 예약 자체는 사용자가 다시 누르는 것으로 정했습니다. 웹에서 선택을 주소에 둔 이유는 로그인 화면으로 이동하면 상세 컴포넌트가 언마운트되어 state가 사라지기 때문이고, 앱은 push/pop이 상세 State를 보존하므로 그 성질을 그대로 이용했습니다.</span>
+</div>
+
+<h3 id="f-signup">회원가입과 문자 인증</h3>
+<div class="cmp">
+  <div><h4>웹 · <code>pages/Signup.tsx</code></h4>
+    <ul>
+      <li>입력: 이름, 연락처, 인증번호, 아이디, 비밀번호, 비밀번호 확인.</li>
+      <li>클라이언트 검사 함수 <code>reName</code>, <code>rePhone</code>(<code>/^010\d{8}$/</code>), <code>reUser</code>(<code>/^[a-z][a-z0-9]{3,19}$/</code>), <code>rePw</code>(영문+숫자, 8~64자). 연락처는 숫자만 남기고 11자리로 자름.</li>
+      <li><code>requestCode</code>: 성공 시 <code>resendAfter</code>초 카운트다운(<code>resendIn</code>), <code>RESEND_TOO_SOON</code>이면 <code>retryAfter</code>로 카운트다운.</li>
+      <li><code>verify</code>: <code>CODE_MISMATCH</code>면 “남은 횟수 n회”, <code>CODE_EXPIRED</code>·<code>TOO_MANY_ATTEMPTS</code>면 인증 단계를 처음으로. 인증되면 연락처 입력을 잠금.</li>
+      <li>아이디 중복 확인은 입력이 멈추고 500ms 뒤 <code>api.checkUsername</code>(디바운스).</li>
+      <li><code>submit</code>: 서버 <code>fields</code>를 항목별로 표시, <code>PHONE_NOT_VERIFIED</code>·<code>VERIFICATION_EXPIRED</code>면 인증 토큰을 지우고 재인증 요구. 그 밖의 실패(예: 아이디 중복)에서는 인증 토큰을 유지.</li>
+    </ul>
+  </div>
+  <div><h4>앱 · <code>screens/signup.dart</code></h4>
+    <ul>
+      <li>같은 규칙을 <code>_rePhone</code>, <code>_reUser</code>, <code>_rePw</code>와 <code>valid</code> getter로 구현.</li>
+      <li><code>_requestCode</code> / <code>_verify</code> / <code>_submit</code> 흐름과 오류 처리 코드는 웹과 동일. 카운트다운은 <code>Timer.periodic</code>(<code>_startResend</code>), 중복 확인 디바운스는 <code>Timer</code> 500ms(<code>_onUsername</code>), 응답이 늦게 와도 현재 입력값과 같을 때만 반영.</li>
+      <li>연락처는 <code>onChanged</code>에서 숫자만 남기고, 아이디는 소문자로 바꿔 <code>TextEditingValue</code>로 다시 넣음.</li>
+      <li><code>dispose</code>에서 두 타이머 취소.</li>
+      <li>성공 시 <code>Navigator.pop(context, true)</code> → 로그인 화면이 받아서 다시 <code>pop(true)</code>.</li>
+    </ul>
+  </div>
+</div>
+<div class="why"><b>근거</b>
+  <blockquote>회원가입은 이름, 연락처, 아이디, 비밀번호만 받습니다. 연락처는 문자 인증을 거칩니다. 실제 문자는 가지 않습니다. 인증번호는 늘 000000입니다.</blockquote>
+  <blockquote>같은 번호로 30초 안에 다시 요청하면 429 RESEND_TOO_SOON이 옵니다. 응답의 retryAfter(초)와 Retry-After 헤더를 보세요</blockquote>
+  <blockquote>CODE_MISMATCH 인증번호가 틀림. remainingAttempts에 남은 횟수 / TOO_MANY_ATTEMPTS 5번 틀림. 다시 요청해야 함</blockquote>
+  <blockquote>아이디 중복 같은 오류로 가입이 실패했다면 같은 토큰으로 다시 가입을 요청할 수 있습니다.</blockquote>
+  <span class="small muted">입력 규칙은 API 문서 <code>POST /v1/auth/signup</code>의 표(name 2~20자, phone 숫자 11자리, username 영문 소문자로 시작하는 4~20자, password 영문과 숫자를 모두 넣어 8~64자)를 그대로 옮긴 것. 화면에 “테스트 인증번호는 000000 입니다.” 안내를 넣었습니다. “비밀번호 확인” 칸은 원문 요구에 없지만 서버로 보내지 않는 화면 전용 입력입니다.</span>
+</div>
+
+<h3 id="f-auth">로그인, 로그아웃, 토큰 저장</h3>
+<div class="cmp">
+  <div><h4>웹 · <code>api.ts</code>, <code>useSession.ts</code></h4>
+    <ul>
+      <li>세션(<code>accessToken</code>, <code>refreshToken</code>, <code>user</code>)을 <code>localStorage</code>의 <code>kayple.auth</code> 키에 저장. <code>setSession</code>이 저장과 구독자 알림을 함께 함.</li>
+      <li><code>useSession</code>은 <code>useSyncExternalStore(subscribe, getSession)</code> 한 줄. 화면이 로그인 상태 변화에 바로 반응.</li>
+      <li><code>api.login</code> / <code>api.signup</code>이 응답으로 <code>setSession</code>. <code>Login.tsx</code>는 <code>TOO_MANY_ATTEMPTS</code>일 때 “(n초 뒤 다시 시도)”를 덧붙임.</li>
+      <li><code>api.logout</code>: 세션을 <b>먼저</b> 지운 뒤 <code>POST /v1/auth/logout</code>을 보내고 결과는 무시(<code>.catch(() =&gt; {})</code>). <code>My.tsx</code>가 이후 <code>/</code>로 <code>replace</code>.</li>
+    </ul>
+  </div>
+  <div><h4>앱 · <code>api.dart</code> <code>Session</code></h4>
+    <ul>
+      <li><code>Session extends ChangeNotifier</code> 싱글턴. <code>SharedPreferences</code>의 <code>kayple.auth</code> 키에 JSON 저장, <code>main()</code>에서 <code>runApp</code> 전에 <code>Session.instance.load()</code>.</li>
+      <li><code>Api.login</code> / <code>Api.signup</code> → <code>_saveAuth</code> → <code>Session.set</code>.</li>
+      <li><code>Api.logout</code>: <code>Session.clear()</code> 후 로그아웃 요청을 기다리지 않고 보냄(<code>catchError</code>). <code>MyScreen._logout</code>이 <code>popUntil(isFirst)</code>로 메인까지 돌아감.</li>
+      <li>메인에서 “로그인”을 눌러 들어간 경우에도 성공 시 <code>pop(true)</code>로 메인에 돌아오고, 메인은 리스너로 버튼을 갱신.</li>
+    </ul>
+  </div>
+</div>
+<div class="why"><b>근거</b>
+  <blockquote>아이디와 비밀번호로 로그인하고, 로그아웃할 수 있습니다.</blockquote>
+  <blockquote>액세스 토큰은 10분, 리프레시 토큰은 14일 동안 쓸 수 있습니다.</blockquote>
+  <blockquote>POST /v1/auth/logout … 204가 옵니다. 그 리프레시 토큰은 더 쓸 수 없습니다.</blockquote>
+  <span class="small muted">리프레시 토큰이 14일 유효하므로 앱을 다시 켜도 로그인이 유지되도록 저장소에 보관했습니다. 로그아웃 요청 결과를 기다리지 않는 것은 API가 가끔 실패해도 사용자가 로그아웃 상태가 되도록 하기 위함입니다(이때 서버 쪽 리프레시 토큰이 무효화되지 않을 수 있다는 점은 감수).</span>
+</div>
+
+<h3 id="f-reserve">예약과 예약 완료</h3>
+<div class="cmp">
+  <div><h4>웹 · <code>Detail.tsx</code> <code>reserve</code>, <code>Done.tsx</code></h4>
+    <ul>
+      <li><code>keyRef</code>에 <code>{ sig: "회차id:매수", key }</code>를 보관. 같은 선택으로 다시 누르면 같은 키, 선택이 바뀌면 <code>crypto.randomUUID()</code>로 새 키(<code>newKey</code>, 없으면 시각+난수로 대체).</li>
+      <li>성공하면 키를 비우고 <code>nav(`/reservations/${r.id}/done`, { state: { reservation: r } })</code>.</li>
+      <li>실패 처리: <code>SESSION_EXPIRED</code>·<code>UNAUTHORIZED</code> → 로그인 화면으로(복귀 정보 포함). <code>SOLD_OUT</code>, <code>NOT_ENOUGH_SEATS</code>, <code>SHOW_NOT_FOUND</code>, <code>NOT_ON_SALE_YET</code> → 키 폐기 + <code>load()</code>로 좌석 다시 받기. <code>NOT_ENOUGH_SEATS</code>는 “남은 좌석이 n석이에요. 매수를 줄여 주세요.”</li>
+      <li><code>Done.tsx</code>: <code>location.state.reservation</code>이 있으면 그대로 쓰고, 없으면(주소로 직접 연 경우) <code>api.reservation(id)</code>로 조회. 예약 번호, 관람 일시, 매수, 결제 금액 표시 후 “내 예약 보기”, “홈으로”(둘 다 <code>replace</code>).</li>
+    </ul>
+  </div>
+  <div><h4>앱 · <code>detail.dart</code> <code>_reserve</code>, <code>done.dart</code></h4>
+    <ul>
+      <li><code>_idemSig</code> / <code>_idemKey</code>로 같은 규칙. 키는 <code>const Uuid().v4()</code>(<code>uuid</code> 패키지).</li>
+      <li>성공하면 <code>Navigator.pushReplacement(… DoneScreen(reservation: r))</code>. 상세를 완료 화면으로 바꿔 끼우므로 완료에서 뒤로 가면 상세가 아니라 그 아래(메인)로 감.</li>
+      <li>실패 처리 코드 목록과 <code>NOT_ENOUGH_SEATS</code> 문구는 웹과 같음. 다만 <code>SESSION_EXPIRED</code>·<code>UNAUTHORIZED</code>는 <b>메시지만 표시하고 로그인 화면으로 자동 이동하지 않음</b>(웹과 다른 점).</li>
+      <li><code>DoneScreen</code>은 <code>StatelessWidget</code>, <code>automaticallyImplyLeading: false</code>. “내 예약 보기”는 <code>pushReplacement(MyScreen)</code>, “홈으로”는 <code>popUntil(isFirst)</code>.</li>
+    </ul>
+  </div>
+</div>
+<div class="why"><b>근거</b>
+  <blockquote>예약을 마치면 예약 완료 화면이 나오고, 내 예약 화면에서 예약한 목록을 볼 수 있습니다.</blockquote>
+  <blockquote>409 SOLD_OUT 매진. 그사이 다른 사람이 먼저 예약한 경우도 포함 / 409 NOT_ENOUGH_SEATS 남은 좌석이 모자람. remaining에 남은 좌석 / 409 NOT_ON_SALE_YET … / 404 SHOW_NOT_FOUND 없는 회차이거나 이미 시작한 회차</blockquote>
+  <blockquote>예약은 그사이 다른 사람이 먼저 하면 실패합니다.</blockquote>
+  <span class="small muted">위 네 가지 실패는 “지금 화면의 좌석 정보가 낡았다”는 뜻이라 상세를 다시 불러 남은 좌석을 갱신하고, 같은 선택이 다시 서버에 가지 않도록 키도 버립니다. Idempotency-Key 사용 근거는 아래 <a href="#f-net">불안정 API 대응</a>.</span>
+</div>
+
+<h3 id="f-my">내 예약</h3>
+<div class="cmp">
+  <div><h4>웹 · <code>pages/My.tsx</code></h4>
+    <ul>
+      <li><code>RequireAuth</code> 안에서만 열림. <code>api.myReservations()</code> 한 번 호출, 서버가 준 순서(최신순) 그대로 표시.</li>
+      <li>사용자 이름·아이디, 각 예약의 상태 배지(<code>CONFIRMED</code> “예약 확정” / <code>CANCELLED</code> “취소됨”, 취소는 흐리게), 제목, 관람 일시(연도 포함 KST), 장소·매수, 결제 금액.</li>
+      <li>헤더 오른쪽 “로그아웃”.</li>
+    </ul>
+  </div>
+  <div><h4>앱 · <code>screens/my.dart</code></h4>
+    <ul>
+      <li><code>_load</code> → <code>Api.myReservations()</code>, <code>RefreshIndicator</code>로 다시 받기.</li>
+      <li>표시 항목은 웹과 같고 배지는 <code>_ResBadge</code>, 취소 건은 <code>Opacity(0.6)</code>.</li>
+      <li>오류 시 로그인 상태일 때만 “다시 시도” 버튼(<code>ErrorBox(onRetry: Session.instance.loggedIn ? _load : null)</code>).</li>
+    </ul>
+  </div>
+</div>
+<div class="why"><b>근거</b>
+  <blockquote>GET /v1/me/reservations 내 예약입니다. 최신순으로 50건까지 옵니다. 항목은 예약 응답과 같습니다. … status는 CONFIRMED(예약 확정) 또는 CANCELLED(취소됨)입니다.</blockquote>
+  <blockquote>예약 취소는 만들지 않아도 됩니다.</blockquote>
+  <span class="small muted">취소 기능은 없지만 응답에 <code>CANCELLED</code>가 올 수 있다고 문서에 있으므로 표시만은 구분했습니다. 커서가 없는 API라 50건 넘는 목록은 다루지 않습니다.</span>
+</div>
+
+<h3 id="f-net">불안정한 API 대응</h3>
+<p>두 클라이언트의 핵심 함수는 웹 <code>request&lt;T&gt;()</code>(<code>web/src/api.ts</code>)와 앱 <code>Api._request()</code>(<code>app/lib/api.dart</code>)입니다. 구조와 수치가 같습니다.</p>
+<table class="stack">
+  <thead><tr><th>장치</th><th>웹 (<code>api.ts</code>)</th><th>앱 (<code>api.dart</code>)</th><th>근거</th></tr></thead>
+  <tbody>
+    <tr><td data-label="장치">타임아웃 10초</td><td data-label="웹"><code>raw()</code>에서 <code>AbortController</code> + <code>setTimeout(…, 10000)</code>, <code>AbortError</code> → <code>TIMEOUT</code></td><td data-label="앱"><code>_client.send(req).timeout(10초)</code>, 본문 읽기 <code>Response.fromStream(…).timeout(10초)</code></td><td data-label="근거">“실제 서비스처럼 응답이 가끔 느리거나 실패합니다.”</td></tr>
+    <tr><td data-label="장치">재시도 대상</td><td data-label="웹"><code>retry = method === 'GET'</code> 기본값. 예약과 refresh만 <code>retry: true</code>. 최대 3회</td><td data-label="앱"><code>canRetry = retry ?? method == 'GET'</code>, 같은 규칙</td><td data-label="근거">로그인·가입·인증번호 POST는 처리됐는지 알 수 없는 상황에서 반복하면 안 되므로 1회만</td></tr>
+    <tr><td data-label="장치">재시도 조건·간격</td><td data-label="웹"><code>RETRYABLE = {429, 503, 504}</code> 와 <code>TIMEOUT</code>·<code>NETWORK</code>. 간격 <code>400 * 2 ** i</code>ms, 429는 <code>Retry-After</code>(최대 5초)</td><td data-label="앱"><code>{429, 503, 504}</code>와 <code>TimeoutException</code>, <code>SocketException</code>, <code>ClientException</code>. 간격 <code>400 &lt;&lt; i</code>ms, <code>Retry-After</code>는 1~5초로 제한</td><td data-label="근거">“503 TEMPORARILY_UNAVAILABLE 잠시 실패. 요청은 처리되지 않았습니다”, “504 GATEWAY_TIMEOUT 응답 없음. 요청은 처리되지 않았습니다”, “429 RATE_LIMITED와 Retry-After 헤더가 옵니다”</td></tr>
+    <tr><td data-label="장치">예약 중복 방지</td><td data-label="웹"><code>api.reserve(b, idempotencyKey)</code>가 <code>Idempotency-Key</code> 헤더를 붙이고 <code>retry: true</code></td><td data-label="앱"><code>Api.reserve(…, idemKey)</code> 동일</td><td data-label="근거">“같은 예약 요청을 다시 보낼 때 같은 키를 붙이면 예약이 한 번만 만들어지고, 처음 만든 예약이 200으로 다시 옵니다”, “키를 붙이지 않으면 요청마다 예약이 만들어집니다.”</td></tr>
+    <tr><td data-label="장치">토큰 갱신 한 번만</td><td data-label="웹">모듈 변수 <code>refreshing: Promise&lt;void&gt; | null</code>. 진행 중이면 같은 Promise를 돌려주고 <code>finally</code>에서 비움</td><td data-label="앱"><code>static Future&lt;void&gt;? _refreshing</code>, <code>_refreshing ??= …</code>, <code>finally</code>에서 <code>null</code></td><td data-label="근거">“새로 받을 때 리프레시 토큰도 바뀝니다. 앞 리프레시 토큰은 30초 뒤부터 쓸 수 없습니다.”</td></tr>
+    <tr><td data-label="장치">만료 후 재요청</td><td data-label="웹"><code>401</code> + <code>TOKEN_EXPIRED</code>/<code>INVALID_TOKEN</code> → <code>refreshTokens()</code> → 같은 요청 재전송(<code>i--</code>로 횟수 미포함), 요청당 1회만(<code>refreshed</code>)</td><td data-label="앱">같은 조건, <code>_refresh()</code> 후 <code>i--; continue</code></td><td data-label="근거">“액세스 토큰이 만료되면 401 TOKEN_EXPIRED가 옵니다. POST /v1/auth/refresh로 새로 받습니다.”</td></tr>
+    <tr><td data-label="장치">갱신 실패</td><td data-label="웹">refresh가 401이면 <code>setSession(null)</code>, <code>SESSION_EXPIRED</code> “로그인이 만료됐어요. 다시 로그인해 주세요.”</td><td data-label="앱"><code>Session.clear()</code> 후 같은 오류</td><td data-label="근거">“실패하면 401(INVALID_REFRESH_TOKEN, REFRESH_TOKEN_EXPIRED)이 옵니다. 이때는 다시 로그인해야 합니다.”</td></tr>
+    <tr><td data-label="장치">오류 메시지</td><td data-label="웹"><code>ApiError(status, code, message, data)</code>. 서버 <code>message</code>를 그대로 쓰고 없으면 “잠시 문제가 생겼어요. 다시 시도해 주세요.” <code>fields</code>는 입력 칸별로</td><td data-label="앱"><code>ApiError</code> 같은 모양, <code>fields</code> getter. 응답은 <code>utf8.decode(res.bodyBytes)</code>로 한글 깨짐 방지</td><td data-label="근거">“error는 코드, message는 사용자에게 보여 줄 수 있는 한국어 설명입니다. 입력값 오류에는 fields(입력 이름별 설명)가 함께 옵니다.”</td></tr>
+    <tr><td data-label="장치">화면 상태</td><td data-label="웹"><code>ui.tsx</code> <code>Spinner</code>, <code>ErrorBox(message, onRetry)</code></td><td data-label="앱"><code>widgets.dart</code> <code>loading</code>, <code>ErrorBox(message, onRetry:)</code></td><td data-label="근거">“실제 사용자가 쓰는 서비스라고 생각하고 만들어 주세요.”</td></tr>
+  </tbody>
+</table>
+<pre><code>// web/src/api.ts — 동시에 여러 요청이 만료돼도 refresh 는 한 번만
+let refreshing: Promise&lt;void&gt; | null = null;
+function refreshTokens() {
+  if (!refreshing) {
+    refreshing = (async () =&gt; { /* POST /v1/auth/refresh → setSession */ })()
+      .finally(() =&gt; { refreshing = null; });
+  }
+  return refreshing;
+}
+
+// app/lib/api.dart
+static Future&lt;void&gt; _refresh() {
+  return _refreshing ??= () async { /* … */ }();
+}</code></pre>
+<div class="why"><b>왜 이렇게 나눴나</b>
+  <p>재시도해도 되는지는 API 문서가 직접 알려 줍니다. 503과 504는 “요청은 처리되지 않았습니다”라고 적혀 있으므로 같은 요청을 다시 보내도 결과가 두 번 생기지 않습니다. GET은 원래 결과를 바꾸지 않습니다. 반면 타임아웃이나 연결 끊김은 서버가 처리했는지 알 수 없으므로, 반복해도 안전한 GET과 키로 중복이 막히는 예약 POST만 다시 보냅니다. 예약 키를 “같은 회차·매수면 같은 키”로 정한 것은 문서의 “같은 키로 다른 내용을 보내면 409 IDEMPOTENCY_KEY_REUSED”를 피하기 위함입니다.</p>
+  <p>리프레시 토큰은 쓰면 바뀌므로, 화면에서 동시에 나간 요청 두 개가 따로 갱신하면 한쪽이 이미 바뀐 토큰을 쓰게 됩니다. 문서상 앞 토큰은 30초 동안은 쓸 수 있어 바로 깨지지는 않지만, 결과가 요청 순서에 좌우되지 않도록 갱신을 한 번으로 묶었습니다.</p>
+  <p class="small muted">해석이 들어간 부분: refresh POST에도 <code>retry: true</code>를 준 것은 503/504가 “처리되지 않음”이고, 타임아웃 뒤 다시 보내더라도 앞 토큰이 30초 동안 유효하다는 문장에 기댄 판단입니다. 이 경로는 실제로 재현해 확인하지 않았습니다.</p>
+</div>
+
+<h3 id="f-format">시각(KST)과 금액 표시</h3>
+<div class="cmp">
+  <div><h4>웹 · <code>api.ts</code> <code>kst</code>, <code>won</code></h4>
+    <ul>
+      <li><code>kst(iso, withYear)</code>: <code>Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false })</code>. 사용자 기기의 시간대와 상관없이 한국 시각.</li>
+      <li><code>won(n)</code>: 0이면 “무료”, 아니면 <code>toLocaleString('ko-KR')</code> + “원”. 목록·상세의 최저가에는 “~”를 붙임(0원 제외).</li>
+    </ul>
+  </div>
+  <div><h4>앱 · <code>api.dart</code> <code>kst</code>, <code>won</code></h4>
+    <ul>
+      <li><code>kst(iso, year:)</code>: <code>DateTime.parse(iso).toUtc().add(Duration(hours: 9))</code> 후 “12월 4일 (금) 19:30” 형식을 직접 조립. 요일 배열 <code>['월', … '일']</code>. 주석대로 한국은 서머타임이 없어 +9 고정이 성립.</li>
+      <li><code>won(n)</code>: <code>NumberFormat('#,###', 'ko_KR')</code>, 0이면 “무료”.</li>
+    </ul>
+  </div>
+</div>
+<div class="why"><b>근거</b>
+  <blockquote>시각은 모두 UTC입니다(예: 2026-12-04T10:30:00Z). 화면에는 한국 시각으로 보여 주세요.</blockquote>
+  <blockquote>금액 단위는 원입니다. 0이면 무료입니다.</blockquote>
+  <span class="small muted">앱에서 <code>intl</code>의 날짜 포맷 대신 직접 조립한 것은 로캘 데이터 초기화(<code>initializeDateFormatting</code>) 없이 한국어 요일을 내기 위함으로 보입니다. 예: <code>2026-12-04T10:30:00Z</code> → 12월 4일 19:30.</span>
+</div>
+
+<h3>화면 폭</h3>
+<p>웹은 <code>index.css</code>의 <code>.app{max-width:480px;margin:0 auto}</code>로 휴대폰 폭 한 칸만 만들고, 하단 예약 바(<code>.bar</code>)도 같은 폭으로 고정하며 <code>env(safe-area-inset-bottom)</code>을 더합니다. 앱은 <code>AndroidManifest.xml</code>에 <code>INTERNET</code> 권한과 라벨 “티켓 예약”을 둡니다. 근거: “웹도 휴대폰 폭의 모바일 화면만 만들면 됩니다”, “앱: Flutter (Android 휴대폰에서 동작하면 됩니다)”. 웹을 <code>HashRouter</code>로 만든 이유는 README에 적힌 대로 서버 설정 없이 어느 정적 호스팅에나 올릴 수 있게 하기 위함입니다(제출 요건 “React 웹을 직접 배포해 주세요. Vercel, Netlify, Cloudflare Pages, GitHub Pages 등 어디든”).</p>
+
+<!-- ============ 근거 모음 ============ -->
+<h2 id="basis">설계 결정과 근거 모음</h2>
+<p class="small muted">인용은 모두 과제 안내 페이지(요구사항 + “티켓 예약 API” 문서) 원문 그대로입니다.</p>
+<table class="stack">
+  <thead><tr><th>결정</th><th>원문 인용</th><th>출처 위치</th></tr></thead>
+  <tbody>
+    <tr><td data-label="결정">로그인 후 보던 상세로 복귀, 선택 유지 (웹: 주소 쿼리 + <code>from</code>, 앱: push/<code>pop(true)</code>)</td><td data-label="원문">“로그인이나 회원가입을 마치면 보던 티켓 상세 화면으로 돌아와 예약을 이어서 할 수 있어야 합니다.”</td><td data-label="출처">만들 기능 3번 · 화면 예시 6</td></tr>
+    <tr><td data-label="결정">GET·예약 POST만 재시도, 503/504 재시도</td><td data-label="원문">“503 TEMPORARILY_UNAVAILABLE 잠시 실패. 요청은 처리되지 않았습니다” / “504 GATEWAY_TIMEOUT 응답 없음. 요청은 처리되지 않았습니다”</td><td data-label="출처">API 문서 · 오류 형식 표</td></tr>
+    <tr><td data-label="결정">429는 <code>Retry-After</code>만큼 기다렸다 재시도</td><td data-label="원문">“요청 한도는 IP마다 초당 20건입니다. 넘으면 429 RATE_LIMITED와 Retry-After 헤더가 옵니다.”</td><td data-label="출처">API 문서 · 알아 둘 점</td></tr>
+    <tr><td data-label="결정">예약 요청에 <code>Idempotency-Key</code>, 같은 선택이면 같은 키</td><td data-label="원문">“같은 예약 요청을 다시 보낼 때 같은 키를 붙이면 예약이 한 번만 만들어지고, 처음 만든 예약이 200으로 다시 옵니다” / “같은 키로 다른 내용을 보내면 409 IDEMPOTENCY_KEY_REUSED가 옵니다.”</td><td data-label="출처">API 문서 · <code>POST /v1/reservations</code></td></tr>
+    <tr><td data-label="결정">토큰 갱신을 하나의 Promise/Future로 묶음</td><td data-label="원문">“새로 받을 때 리프레시 토큰도 바뀝니다. 앞 리프레시 토큰은 30초 뒤부터 쓸 수 없습니다.”</td><td data-label="출처">API 문서 · 로그인 상태</td></tr>
+    <tr><td data-label="결정">갱신 실패 시 세션 삭제 후 재로그인 안내</td><td data-label="원문">“실패하면 401(INVALID_REFRESH_TOKEN, REFRESH_TOKEN_EXPIRED)이 옵니다. 이때는 다시 로그인해야 합니다.”</td><td data-label="출처">API 문서 · <code>POST /v1/auth/refresh</code></td></tr>
+    <tr><td data-label="결정">서버 <code>message</code>를 그대로 보여 주고 <code>fields</code>는 입력 칸 아래에</td><td data-label="원문">“error는 코드, message는 사용자에게 보여 줄 수 있는 한국어 설명입니다.”</td><td data-label="출처">API 문서 · 오류 형식</td></tr>
+    <tr><td data-label="결정">예약 실패 4종에서 상세 다시 받기</td><td data-label="원문">“상품과 회차마다 상태가 다릅니다. 예약은 그사이 다른 사람이 먼저 하면 실패합니다.”</td><td data-label="출처">API 문서 · 알아 둘 점</td></tr>
+    <tr><td data-label="결정">인증 재요청 카운트다운</td><td data-label="원문">“같은 번호로 30초 안에 다시 요청하면 429 RESEND_TOO_SOON이 옵니다.”</td><td data-label="출처">API 문서 · <code>POST /v1/auth/phone/request</code></td></tr>
+    <tr><td data-label="결정">아이디 중복 등 가입 실패에서는 인증 토큰 유지</td><td data-label="원문">“아이디 중복 같은 오류로 가입이 실패했다면 같은 토큰으로 다시 가입을 요청할 수 있습니다.”</td><td data-label="출처">API 문서 · <code>POST /v1/auth/phone/verify</code></td></tr>
+    <tr><td data-label="결정">가입 성공 = 로그인 처리</td><td data-label="원문">“성공하면 201과 함께 "로그인 상태"의 응답(토큰 포함)이 옵니다. 가입과 동시에 로그인된 상태입니다.”</td><td data-label="출처">API 문서 · <code>POST /v1/auth/signup</code></td></tr>
+    <tr><td data-label="결정">KST 표시, 0원은 “무료”</td><td data-label="원문">“화면에는 한국 시각으로 보여 주세요.” / “금액 단위는 원입니다. 0이면 무료입니다.”</td><td data-label="출처">API 문서 · 머리말</td></tr>
+    <tr><td data-label="결정">예약 취소 미구현</td><td data-label="원문">“예약 취소는 만들지 않아도 됩니다.”</td><td data-label="출처">만들 기능 6번</td></tr>
+    <tr><td data-label="결정">웹은 모바일 폭(최대 480px)만</td><td data-label="원문">“웹도 휴대폰 폭의 모바일 화면만 만들면 됩니다. PC용 화면은 만들지 않아도 됩니다.”</td><td data-label="출처">화면 예시 안내</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 검증 ============ -->
+<h2 id="verify">검증 결과: 어디서 무엇을 확인했나</h2>
+<table class="stack">
+  <thead><tr><th>확인 방법</th><th>대상</th><th>결과</th></tr></thead>
+  <tbody>
+    <tr><td data-label="확인 방법">브라우저 E2E (Playwright Chromium, 390×844, 빌드본을 <code>localhost:4173</code>에서 실행, 실제 API 사용)</td><td data-label="대상">웹 전체 흐름: 메인 → <code>tk_1001</code> 상세 → 두 번째 예약 가능 회차 + 2매 → 예약하기 → 로그인 → 회원가입(인증 000000, 아이디 중복 확인) → 상세 복귀 → 예약 → 완료 → 내 예약 → 로그아웃 → 재로그인</td><td data-label="결과"><span class="ok">통과.</span> 출력 “returned to detail: true / total kept: true 220,000원 / logout ok / relogin ok”. 콘솔에 503 응답 1회 기록, 자동 재시도로 흐름은 끊기지 않음</td></tr>
+    <tr><td data-label="확인 방법"><code>flutter analyze</code></td><td data-label="대상">앱 전체 소스</td><td data-label="결과"><span class="ok">오류 0.</span> material.dart deprecated 관련 info 8건만</td></tr>
+    <tr><td data-label="확인 방법"><code>flutter build apk --release</code></td><td data-label="대상">Android release 빌드 (Flutter 3.50 / Dart 3.14)</td><td data-label="결과"><span class="ok">성공, 51.0MB.</span> 첫 시도는 Maven Central 429로 실패 → <code>app/android/gradle.properties</code>에 <code>org.gradle.parallel=false</code>, <code>org.gradle.workers.max=2</code> 추가 후 성공</td></tr>
+  </tbody>
+</table>
+<div class="note"><b>확인하지 않은 것</b>
+  <ul>
+    <li>앱을 실기기나 에뮬레이터에서 실행한 적 없음. 화면 배치, 키보드 가림, 로그인 후 복귀, 예약, 토큰 저장 유지는 앱에서 모두 미확인입니다.</li>
+    <li>토큰 만료 → refresh → 재요청 경로, 동시 만료 시 refresh 한 번만 되는지: 웹·앱 모두 실행으로 확인하지 않음(E2E는 10분 안에 끝나 만료가 일어나지 않음).</li>
+    <li>예약 타임아웃 뒤 같은 키로 재시도해 200 + <code>Idempotent-Replayed</code>가 오는 경로: 미확인.</li>
+    <li>429 <code>Retry-After</code> 처리, 매진·좌석 부족 실패 처리, <code>COMING_SOON</code> 화면: E2E에서 다루지 않음.</li>
+    <li>E2E에서 본 503이 어느 요청이었는지는 콘솔 기록만으로는 특정하지 않았습니다(흐름이 끊기지 않았다는 것만 확인).</li>
+    <li>웹은 Chromium 한 가지만. Safari·실제 휴대폰 브라우저는 미확인.</li>
+  </ul>
+</div>
+
+<h3>코드를 읽다 확인한 차이와 약점</h3>
+<ul>
+  <li><b>예약 중 세션 만료 처리가 다름.</b> 웹은 로그인 화면으로 보내고 돌아오게 하지만, 앱 <code>_reserve</code>는 <code>SESSION_EXPIRED</code>·<code>UNAUTHORIZED</code>에서 메시지만 보여 줍니다.</li>
+  <li><b><code>409 IN_PROGRESS</code> 별도 처리 없음.</b> 재시도 중 이 응답이 오면 서버 메시지만 표시됩니다. 키는 유지되므로 다시 누르면 같은 키로 갑니다.</li>
+  <li><b>웹 메인의 카테고리 전환 경쟁 상태.</b> 앱은 <code>_gen</code>으로 늦게 온 이전 응답을 버리지만, 웹 <code>Home.tsx</code> <code>loadList</code>에는 그런 장치가 없어 칩을 빠르게 바꾸면 이전 카테고리 응답이 나중에 덮어쓸 수 있습니다(코드상 추정, 재현 안 함).</li>
+  <li>로그아웃 요청이 실패해도 화면은 로그아웃되므로 서버 쪽 리프레시 토큰이 남을 수 있습니다(의도한 절충).</li>
+</ul>
+
+<!-- ============ 남은 일 ============ -->
+<h2 id="next">앞으로 할 일</h2>
+
+<h3>사용자가 직접 해야 할 일 (제출 요건)</h3>
+<table class="stack">
+  <thead><tr><th>할 일</th><th>현재 상태</th><th>원문 요건</th></tr></thead>
+  <tbody>
+    <tr><td data-label="할 일">웹 배포 (VS Code에서 <code>cd web &amp;&amp; npm run build</code> 후 <code>dist/</code> 업로드)</td><td data-label="상태">배포 주소 없음</td><td data-label="요건">“배포한 웹 주소. React 웹을 직접 배포해 주세요.” · “브라우저에서 바로 열리는 https 주소”</td></tr>
+    <tr><td data-label="할 일">GitHub 저장소 만들고 Public 전환</td><td data-label="상태">로컬 git 커밋 2개(구현, Gradle 설정)만 있음. 원격 없음</td><td data-label="요건">“저장소 하나에 앱과 웹을 함께 넣고(예: app/, web/) 공개(Public)로 바꿔 주세요.”</td></tr>
+    <tr><td data-label="할 일">Android Studio에서 에뮬레이터 또는 실기기로 앱 실행, 전체 흐름 눌러 보기</td><td data-label="상태">미실행</td><td data-label="요건">README “직접 확인한 것 (어떤 기기와 브라우저에서 무엇을 눌러 봤는지)”</td></tr>
+    <tr><td data-label="할 일">README 빈칸 채우기: “AI가 만든 코드에서 직접 판단해 고친 부분”, 앱 실기기 확인 내용</td><td data-label="상태">“(작성 예정)”, “(직접 추가해 주세요)”로 비어 있음</td><td data-label="요건">“AI가 만든 코드에서 직접 판단해 고친 부분”, “직접 확인한 것”</td></tr>
+    <tr><td data-label="할 일">제출 양식: GitHub 주소, 웹 주소, APK(<code>ticket-app-release.apk</code>), AI 대화 내용</td><td data-label="상태">미제출</td><td data-label="요건">“APK 파일. flutter build apk --release로 만든 파일을 제출 양식에 첨부”, “AI 도구와 나눈 대화 내용”</td></tr>
+  </tbody>
+</table>
+<p class="small muted">저장소 루트에 APK(약 51MB)와 <code>kayple-ticket-src.zip</code>이 있고, <code>.gitignore</code>는 <code>node_modules/</code>, <code>dist/</code>, <code>.DS_Store</code>만 제외합니다. GitHub에 올리기 전에 큰 파일을 커밋에 넣을지 정해야 합니다(GitHub는 100MB 초과 파일을 거부, 51MB는 경고 대상).</p>
+
+<h3>범위 밖으로 둔 것 (의도)</h3>
+<ul>
+  <li><b>예약 취소</b>: “예약 취소는 만들지 않아도 됩니다.” API(<code>POST /v1/reservations/{id}/cancel</code>)는 있으나 화면 없음. 예약 상세 화면도 없음(웹 <code>api.reservation</code>은 완료 화면 재조회에만 사용).</li>
+  <li><b>내 예약 50건 초과</b>: API가 “최신순으로 50건까지” 주고 커서가 없어 그 이상은 표시 불가.</li>
+  <li><b>앱의 로그인 후 자동 예약 안 함</b>: 복귀 후 안내 SnackBar를 띄우고 사용자가 금액을 확인한 뒤 다시 누르게 함. 웹도 자동 예약은 하지 않음.</li>
+</ul>
+
+<h3>개선 계획 (우선순위 순)</h3>
+<ol>
+  <li>앱 실기기 확인과 그 결과를 README에 기록.</li>
+  <li>앱 <code>_reserve</code>에서 <code>SESSION_EXPIRED</code>일 때 웹처럼 <code>LoginScreen(reason: true)</code>을 열어 복귀시키기.</li>
+  <li>웹 <code>Home.tsx</code>에 요청 세대 번호나 <code>AbortController</code>를 넣어 카테고리 전환 시 늦은 응답 무시.</li>
+  <li><code>409 IN_PROGRESS</code>를 받으면 잠시 뒤 같은 키로 자동 재시도.</li>
+  <li>테스트 코드: <code>api.ts</code> / <code>api.dart</code>의 재시도·refresh 단일화·Idempotency-Key 규칙을 가짜 HTTP로 검증하는 단위 테스트, 그리고 지금 임시 폴더에 있는 Playwright 스크립트를 저장소로 옮기기.</li>
+  <li><code>flutter analyze</code>의 deprecated info 8건 정리.</li>
+</ol>
+
+<p class="small muted" style="margin-top:40px">이 문서는 <code>web/src/</code>, <code>app/lib/</code>, <code>README.md</code>, 과제 안내 원문, E2E 스크립트와 그 실행 결과를 읽고 작성했습니다. 코드에 없는 기능은 적지 않았습니다.</p>
+
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('themeBtn'),root=document.documentElement;
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){cur=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    root.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>
