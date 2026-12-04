@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme.dart';
 import '../api.dart';
 import '../widgets.dart';
 import 'my.dart';
@@ -54,7 +55,7 @@ class _ProfileState extends State<ProfileScreen> {
     Widget stat(String v, String k, {bool small = false}) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFF4F5F7), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.surface, border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(14)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               FittedBox(fit: BoxFit.scaleDown, child: Text(v, style: TextStyle(fontSize: small ? 14 : 20, fontWeight: FontWeight.w800))),
               Text(k, style: muted),
@@ -76,7 +77,7 @@ class _ProfileState extends State<ProfileScreen> {
               decoration: BoxDecoration(color: p, borderRadius: BorderRadius.circular(20)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  CircleAvatar(radius: 26, backgroundColor: Colors.white,
+                  CircleAvatar(radius: 26, backgroundColor: AppColors.base,
                       child: Text(u.name.isEmpty ? '?' : u.name.substring(0, 1), style: TextStyle(color: p, fontSize: 22, fontWeight: FontWeight.w800))),
                   const SizedBox(width: 14),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -107,7 +108,7 @@ class _ProfileState extends State<ProfileScreen> {
           ]),
           const SizedBox(height: 14),
           Material(
-            shape: RoundedRectangleBorder(side: const BorderSide(color: Color(0xFFE5E7EB)), borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(side: const BorderSide(color: AppColors.line), borderRadius: BorderRadius.circular(14)),
             child: ListTile(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               title: const Text('내 예약', style: TextStyle(fontWeight: FontWeight.w700)),

@@ -1,6 +1,7 @@
 // 공용 위젯 렌더 테스트: StatusBadge, ErrorBox, Poster
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ticket_app/theme.dart';
 import 'package:ticket_app/widgets.dart';
 
 Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: Center(child: child)));
@@ -12,22 +13,22 @@ void main() {
     testWidgets('판매 중은 초록 글자', (t) async {
       await t.pumpWidget(wrap(const StatusBadge('ON_SALE')));
       expect(find.text('판매 중'), findsOneWidget);
-      expect(textColor(t, '판매 중'), const Color(0xFF047857));
+      expect(textColor(t, '판매 중'), AppColors.ok);
     });
-    testWidgets('오픈 예정은 파란 글자', (t) async {
+    testWidgets('오픈 예정은 황토색 글자', (t) async {
       await t.pumpWidget(wrap(const StatusBadge('COMING_SOON')));
       expect(find.text('오픈 예정'), findsOneWidget);
-      expect(textColor(t, '오픈 예정'), const Color(0xFF1D4ED8));
+      expect(textColor(t, '오픈 예정'), AppColors.soon);
     });
     testWidgets('매진은 회색 글자', (t) async {
       await t.pumpWidget(wrap(const StatusBadge('SOLD_OUT')));
       expect(find.text('매진'), findsOneWidget);
-      expect(textColor(t, '매진'), const Color(0xFF6B7280));
+      expect(textColor(t, '매진'), AppColors.off);
     });
     testWidgets('모르는 상태는 코드 그대로 회색으로', (t) async {
       await t.pumpWidget(wrap(const StatusBadge('ENDED')));
       expect(find.text('ENDED'), findsOneWidget);
-      expect(textColor(t, 'ENDED'), const Color(0xFF6B7280));
+      expect(textColor(t, 'ENDED'), AppColors.off);
     });
   });
 

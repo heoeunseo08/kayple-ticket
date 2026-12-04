@@ -27,8 +27,16 @@ flutter build apk --release   # build/app/outputs/flutter-apk/app-release.apk
 ```
 Flutter 3.50 / Dart 3.14 기준.
 
+## 배포
+- 웹: `main` 에 push 하면 `.github/workflows/deploy-web.yml` 이 `web/` 을 빌드해 GitHub Pages 에 올립니다. HashRouter(`#/...`) + `base: './'` 라 하위 경로에서도 새로고침이 깨지지 않습니다.
+- 앱: `flutter build apk --release` 결과물을 제출 양식에 첨부합니다.
+
+## 디자인
+- Figma 9개 화면(라이트): 메인 → 상세 → 로그인 → 회원가입(인증·입력) → 상세 복귀 → 예약 완료 → 내 프로필 → 내 예약
+- 색은 Figma 변수와 같은 값을 웹 `index.css`(:root), 앱 `lib/theme.dart`(AppColors)에 둡니다.
+
 ## 한 것
-- 메인: 인기 티켓(순위), 전체 티켓(카테고리 필터, 커서 페이지네이션 — 웹 "더 보기", 앱 무한 스크롤 + 당겨서 새로고침)
+- 메인: 인기 티켓(순위는 포스터 밖 제목 왼쪽), 전체 티켓(카테고리 필터, 커서 페이지네이션 — 웹 "더 보기", 앱 무한 스크롤 + 당겨서 새로고침)
 - 상세: 회차·매수 선택, 총 결제 금액. 상태별 처리(판매 중 / 매진 / 오픈 예정 + 오픈 시각), 매진 회차 비활성, 매수 상한 = min(maxPerOrder, 남은 좌석)
 - 비로그인 예약 → 로그인 → (회원가입) → **보던 상세 화면으로 복귀, 고른 회차·매수 유지**
   - 웹: 선택을 URL 쿼리(`?show=&qty=`)에 저장, 로그인 화면에 `from` 전달 후 `replace` 복귀

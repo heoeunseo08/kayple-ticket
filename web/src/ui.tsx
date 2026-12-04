@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import type { Status } from './api';
 import { statusLabel } from './api';
@@ -27,4 +27,19 @@ export function Poster({ url, title, className = '' }: { url: string | null; tit
   return url
     ? <img className={`poster ${className}`} src={url} alt={title} loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.visibility = 'hidden'; }} />
     : <div className={`poster noimg ${className}`}>{title.slice(0, 2)}</div>;
+}
+
+/** 내 프로필 아이콘 (Figma 앱바의 icon/profile 과 같은 SVG) */
+export const PROFILE_ICON_PATHS = (
+  <>
+    <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2" />
+    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </>
+);
+export function ProfileLink() {
+  return (
+    <Link to="/profile" className="icon-link" aria-label="내 프로필" title="내 프로필">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">{PROFILE_ICON_PATHS}</svg>
+    </Link>
+  );
 }

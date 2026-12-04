@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme.dart';
 import '../api.dart';
 import 'signup.dart';
 
@@ -41,11 +42,11 @@ class _LoginState extends State<LoginScreen> {
         appBar: AppBar(title: const Text('로그인')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           if (widget.reason) const Padding(padding: EdgeInsets.only(bottom: 16),
-              child: Text('예약하려면 로그인해 주세요. 로그인하면 보던 화면으로 돌아가요.', style: TextStyle(color: Color(0xFF6B7280)))),
+              child: Text('예약하려면 로그인해 주세요. 로그인하면 보던 화면으로 돌아가요.', style: TextStyle(color: AppColors.muted))),
           TextField(controller: _u, decoration: const InputDecoration(labelText: '아이디'), autocorrect: false, textInputAction: TextInputAction.next),
           const SizedBox(height: 12),
           TextField(controller: _p, decoration: const InputDecoration(labelText: '비밀번호'), obscureText: true, onSubmitted: (_) => _submit()),
-          if (err != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(err!, style: const TextStyle(color: Color(0xFFDC2626)))),
+          if (err != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(err!, style: const TextStyle(color: AppColors.error))),
           const SizedBox(height: 16),
           FilledButton(onPressed: busy ? null : _submit, child: Text(busy ? '로그인 중…' : '로그인')),
           const SizedBox(height: 8),

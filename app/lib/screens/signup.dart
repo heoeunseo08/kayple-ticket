@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../theme.dart';
 import '../api.dart';
 
 final _rePhone = RegExp(r'^010\d{8}$');
@@ -110,7 +111,7 @@ class _SignupState extends State<SignupScreen> {
   Widget _hint(String? text, {bool ok = false}) => text == null
       ? const SizedBox.shrink()
       : Padding(padding: const EdgeInsets.only(top: 4, left: 4),
-          child: Text(text, style: TextStyle(fontSize: 13, color: ok ? const Color(0xFF047857) : const Color(0xFFDC2626))));
+          child: Text(text, style: TextStyle(fontSize: 13, color: ok ? AppColors.ok : AppColors.error)));
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +150,7 @@ class _SignupState extends State<SignupScreen> {
             const SizedBox(width: 8),
             SizedBox(height: 52, child: OutlinedButton(onPressed: busy == 'verify' ? null : _verify, child: const Text('확인'))),
           ]),
-          const Padding(padding: EdgeInsets.only(top: 4, left: 4), child: Text('테스트 인증번호는 000000 입니다.', style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)))),
+          const Padding(padding: EdgeInsets.only(top: 4, left: 4), child: Text('테스트 인증번호는 000000 입니다.', style: TextStyle(fontSize: 13, color: AppColors.muted))),
           _hint(fe['code']),
         ],
         if (vtoken != null) _hint('✓ 연락처 인증을 마쳤어요.', ok: true),
@@ -172,7 +173,7 @@ class _SignupState extends State<SignupScreen> {
         const SizedBox(height: 16),
         TextField(controller: pw2, obscureText: true, decoration: const InputDecoration(labelText: '비밀번호 확인'), onChanged: (_) => setState(() {})),
         if (pw2.text.isNotEmpty && pw.text != pw2.text) _hint('비밀번호가 같지 않아요.'),
-        if (err != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(err!, style: const TextStyle(color: Color(0xFFDC2626)))),
+        if (err != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(err!, style: const TextStyle(color: AppColors.error))),
         const SizedBox(height: 20),
         FilledButton(onPressed: valid && busy != 'signup' ? _submit : null, child: Text(busy == 'signup' ? '가입 중…' : '가입하기')),
       ]),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme.dart';
 import '../api.dart';
 import '../widgets.dart';
 
@@ -48,7 +49,7 @@ class _MyState extends State<MyScreen> {
                 opacity: r.status == 'CANCELLED' ? 0.6 : 1,
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB)))),
+                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Poster(url: r.posterUrl, title: r.ticketTitle, width: 80, height: 110),
                     const SizedBox(width: 12),
@@ -78,9 +79,9 @@ class _ResBadge extends StatelessWidget {
     final ok = status == 'CONFIRMED';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(color: ok ? const Color(0xFFECFDF5) : const Color(0xFFF3F4F6), borderRadius: BorderRadius.circular(4)),
+      decoration: BoxDecoration(color: ok ? AppColors.accentSoft : AppColors.raised, borderRadius: BorderRadius.circular(999)),
       child: Text(ok ? '예약 확정' : '취소됨',
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ok ? const Color(0xFF047857) : const Color(0xFF6B7280))),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ok ? AppColors.accent : AppColors.muted)),
     );
   }
 }

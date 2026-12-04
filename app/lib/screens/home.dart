@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme.dart';
 import '../api.dart';
 import '../widgets.dart';
 import 'detail.dart';
@@ -81,13 +82,15 @@ class _HomeState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
-        title: const Text('TICKET', style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF5B3DF5))),
+        title: const Text('TICKET', style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.text)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => s.loggedIn ? const ProfileScreen() : const LoginScreen())),
-            child: Text(s.loggedIn ? '내 프로필' : '로그인'),
-          ),
+          if (s.loggedIn)
+            ProfileButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen())))
+          else
+            TextButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
+              child: const Text('로그인'),
+            ),
         ],
       ),
       body: RefreshIndicator(
@@ -110,7 +113,7 @@ class _HomeState extends State<HomeScreen> {
                 loading
               else
                 SizedBox(
-                  height: 250,
+                  height: 280,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: popular!.length,
@@ -120,19 +123,22 @@ class _HomeState extends State<HomeScreen> {
                       return InkWell(
                         onTap: () => _open(t.id),
                         child: SizedBox(
-                          width: 130,
+                          width: 150,
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Stack(children: [
-                              Poster(url: t.posterUrl, title: t.title, width: 130, height: 180),
-                              Positioned(left: 6, bottom: 0, child: Text('${t.rank}',
-                                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white,
-                                      shadows: [Shadow(blurRadius: 4, color: Colors.black54)]))),
+                            Poster(url: t.posterUrl, title: t.title, width: 150, height: 206),
+                            const SizedBox(height: 8),
+                            // 순위는 포스터 밖, 제목 왼쪽 — 포스터 속 글자를 가리지 않게
+                            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text((t.rank ?? 0).toString().padLeft(2, '0'),
+                                  style: const TextStyle(fontSize: 26, height: 1, fontWeight: FontWeight.w900, color: AppColors.accent, letterSpacing: -1)),
+                              const SizedBox(width: 8),
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 2),
+                                Row(children: [StatusBadge(t.status), const SizedBox(width: 4),
+                                  Flexible(child: Text('${won(t.minPrice)}${t.minPrice > 0 ? '~' : ''}', style: muted, maxLines: 1, overflow: TextOverflow.ellipsis))]),
+                              ])),
                             ]),
-                            const SizedBox(height: 6),
-                            Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 2),
-                            Row(children: [StatusBadge(t.status), const SizedBox(width: 4),
-                              Flexible(child: Text('${won(t.minPrice)}${t.minPrice > 0 ? '~' : ''}', style: muted, overflow: TextOverflow.ellipsis))]),
                           ]),
                         ),
                       );
@@ -156,7 +162,14 @@ class _HomeState extends State<HomeScreen> {
                     ),
                 ]),
               ),
-              for (final t in items) _TicketRow(t, onTap: () => _open(t.id)),
+              const SizedBox(height: 8),
+              // 2열 격자 (Figma 01 메인과 같은 구성)
+              LayoutBuilder(builder: (context, c) {
+                final w = (c.maxWidth - 14) / 2;
+                return Wrap(spacing: 14, runSpacing: 20, children: [
+                  for (final t in items) SizedBox(width: w, child: _TicketCard(t, onTap: () => _open(t.id))),
+                ]);
+              }),
               if (loadingList) loading,
               if (listErr != null) ErrorBox(listErr!, onRetry: () => _loadList(reset: items.isEmpty)),
               if (!loadingList && listErr == null && items.isEmpty && total == 0)
@@ -169,34 +182,30 @@ class _HomeState extends State<HomeScreen> {
   }
 }
 
-class _TicketRow extends StatelessWidget {
+class _TicketCard extends StatelessWidget {
   final Ticket t;
   final VoidCallback onTap;
-  const _TicketRow(this.t, {required this.onTap});
+  const _TicketCard(this.t, {required this.onTap});
   @override
   Widget build(BuildContext context) => InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
         child: Opacity(
           opacity: t.status == 'ON_SALE' ? 1 : 0.6,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB)))),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Poster(url: t.posterUrl, title: t.title, width: 80, height: 110),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [Text('${t.categoryName} · ', style: muted), StatusBadge(t.status)]),
-                  const SizedBox(height: 2),
-                  Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(t.venue, style: muted),
-                  if (t.nextShowAt != null) Text(kst(t.nextShowAt!), style: muted),
-                  const SizedBox(height: 4),
-                  Text('${won(t.minPrice)}${t.minPrice > 0 ? '~' : ''}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                ]),
-              ),
-            ]),
-          ),
+          child: LayoutBuilder(builder: (context, c) {
+            final w = c.maxWidth;
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Poster(url: t.posterUrl, title: t.title, width: w, height: w * 220 / 163),
+              const SizedBox(height: 8),
+              StatusBadge(t.status),
+              const SizedBox(height: 4),
+              Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700, height: 1.35)),
+              Text(t.venue, style: muted),
+              if (t.nextShowAt != null) Text(kst(t.nextShowAt!), style: muted),
+              const SizedBox(height: 2),
+              Text('${won(t.minPrice)}${t.minPrice > 0 ? '~' : ''}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.accent)),
+            ]);
+          }),
         ),
       );
 }

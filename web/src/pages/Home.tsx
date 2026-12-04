@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError, kst, won, type Ticket } from '../api';
-import { Badge, ErrorBox, Header, Poster, Spinner } from '../ui';
+import { Badge, ErrorBox, Header, Poster, ProfileLink, Spinner } from '../ui';
 import { useSession } from '../useSession';
 
 const CATS = [['', '전체'], ['CONCERT', '콘서트'], ['MUSICAL', '뮤지컬'], ['EXHIBITION', '전시'], ['SPORTS', '스포츠']];
@@ -39,7 +39,7 @@ export default function Home() {
 
   return (
     <>
-      <Header right={s ? <Link to="/profile" className="link">내 프로필</Link> : <Link to="/login" className="link">로그인</Link>} />
+      <Header right={s ? <ProfileLink /> : <Link to="/login" className="link">로그인</Link>} />
       <main className="page">
         <section>
           <h2 className="sec">지금 인기 있는 티켓</h2>
@@ -47,9 +47,15 @@ export default function Home() {
             <div className="hscroll">
               {popular.map((t) => (
                 <Link key={t.id} to={`/tickets/${t.id}`} className="pop">
-                  <div className="pop-img"><Poster url={t.posterUrl} title={t.title} /><span className="rank">{t.rank}</span></div>
-                  <div className="pop-title">{t.title}</div>
-                  <div className="muted sm"><Badge status={t.status} /> {won(t.minPrice)}{t.minPrice ? '~' : ''}</div>
+                  <div className="pop-img"><Poster url={t.posterUrl} title={t.title} /></div>
+                  {/* 순위는 포스터 밖, 제목 왼쪽 — 포스터 속 글자를 가리지 않게 */}
+                  <div className="pop-cap">
+                    <span className="rank">{String(t.rank ?? '').padStart(2, '0')}</span>
+                    <div>
+                      <div className="pop-title">{t.title}</div>
+                      <div className="muted sm"><Badge status={t.status} /> {won(t.minPrice)}{t.minPrice ? '~' : ''}</div>
+                    </div>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -61,18 +67,16 @@ export default function Home() {
           <div className="chips">
             {CATS.map(([v, l]) => <button key={v} className={`chip ${cat === v ? 'on' : ''}`} onClick={() => setCat(v)}>{l}</button>)}
           </div>
-          <ul className="list">
+          <ul className="grid">
             {items.map((t) => (
               <li key={t.id}>
-                <Link to={`/tickets/${t.id}`} className={`row ${t.status !== 'ON_SALE' ? 'dim' : ''}`}>
-                  <Poster url={t.posterUrl} title={t.title} className="thumb" />
-                  <div className="row-body">
-                    <div className="muted sm">{t.categoryName} · <Badge status={t.status} /></div>
-                    <div className="row-title">{t.title}</div>
-                    <div className="muted sm">{t.venue}</div>
-                    {t.nextShowAt && <div className="muted sm">{kst(t.nextShowAt)}</div>}
-                    <div className="price">{won(t.minPrice)}{t.minPrice ? '~' : ''}</div>
-                  </div>
+                <Link to={`/tickets/${t.id}`} className={`gcard ${t.status !== 'ON_SALE' ? 'dim' : ''}`}>
+                  <Poster url={t.posterUrl} title={t.title} />
+                  <div><Badge status={t.status} /></div>
+                  <div className="row-title">{t.title}</div>
+                  <div className="muted sm">{t.venue}</div>
+                  {t.nextShowAt && <div className="muted sm">{kst(t.nextShowAt)}</div>}
+                  <div className="price">{won(t.minPrice)}{t.minPrice ? '~' : ''}</div>
                 </Link>
               </li>
             ))}

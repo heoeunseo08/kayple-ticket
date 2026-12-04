@@ -24,7 +24,7 @@ export default function My() {
               <li key={r.id} className={`row nolink ${r.status === 'CANCELLED' ? 'dim' : ''}`}>
                 <Poster url={r.ticket.posterUrl} title={r.ticket.title} className="thumb" />
                 <div className="row-body">
-                  <div className="muted sm">{r.status === 'CONFIRMED' ? <span className="badge ON_SALE">예약 확정</span> : <span className="badge SOLD_OUT">취소됨</span>}</div>
+                  <div className="muted sm">{r.status === 'CONFIRMED' ? <span className="badge CONFIRMED">예약 확정</span> : <span className="badge SOLD_OUT">취소됨</span>}</div>
                   <div className="row-title">{r.ticket.title}</div>
                   <div className="muted sm">{kst(r.show.startsAt, true)}</div>
                   <div className="muted sm">{r.ticket.venue} · {r.quantity}매</div>

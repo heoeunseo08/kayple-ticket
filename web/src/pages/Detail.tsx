@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiError, kst, won, type TicketDetail } from '../api';
-import { Badge, ErrorBox, Header, Poster, Spinner } from '../ui';
+import { Badge, ErrorBox, Header, Poster, ProfileLink, Spinner } from '../ui';
 import { getSession } from '../api';
-import { Link } from 'react-router-dom';
 import { useSession } from '../useSession';
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -77,16 +76,13 @@ export default function Detail() {
 
   return (
     <>
-      <Header back title="티켓 상세" right={session ? <Link to="/profile" className="link">내 프로필</Link> : null} />
+      <Header back title="티켓 상세" right={session ? <ProfileLink /> : null} />
       <main className="page with-bar">
-        <div className="detail-top">
-          <Poster url={t.posterUrl} title={t.title} className="big" />
-          <div>
-            <div className="muted sm">{t.categoryName} · <Badge status={t.status} /></div>
-            <h2 className="d-title">{t.title}</h2>
-            <div className="muted">{t.venue}</div>
-            <div className="price">{won(t.minPrice)}{t.minPrice ? '~' : ''}</div>
-          </div>
+        <div className="d-hero"><Poster url={t.posterUrl} title={t.title} /></div>
+        <div>
+          <div className="muted sm"><Badge status={t.status} /> {t.categoryName} · {t.venue}</div>
+          <h2 className="d-title">{t.title}</h2>
+          <div className="price">{won(t.minPrice)}{t.minPrice ? '~' : ''}</div>
         </div>
 
         {t.status === 'COMING_SOON' && (
