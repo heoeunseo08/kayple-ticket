@@ -4,6 +4,7 @@ import '../api.dart';
 import '../widgets.dart';
 import 'done.dart';
 import 'login.dart';
+import 'profile.dart';
 
 class DetailScreen extends StatefulWidget {
   final String ticketId;
@@ -92,7 +93,16 @@ class _DetailState extends State<DetailScreen> {
     final label = submitting ? '예약 중…' : d.status == 'SOLD_OUT' ? '매진' : d.status == 'COMING_SOON' ? '오픈 예정' : s == null ? '회차를 골라 주세요' : '예약하기';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('티켓 상세')),
+      appBar: AppBar(title: const Text('티켓 상세'), actions: [
+        if (Session.instance.loggedIn)
+          TextButton(
+            onPressed: () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()));
+              if (mounted) setState(() {}); // 프로필에서 로그아웃했을 수 있음
+            },
+            child: const Text('내 프로필'),
+          ),
+      ]),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(16), children: [

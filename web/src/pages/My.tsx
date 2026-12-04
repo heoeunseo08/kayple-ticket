@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api, ApiError, kst, won, type Reservation } from '../api';
 import { ErrorBox, Header, Poster, Spinner } from '../ui';
-import { useSession } from '../useSession';
 
+// 내 프로필 → 내 예약. 로그아웃은 프로필 화면에 있다.
 export default function My() {
-  const s = useSession();
-  const nav = useNavigate();
   const [items, setItems] = useState<Reservation[] | null>(null);
   const [err, setErr] = useState('');
   const load = useCallback(() => {
@@ -15,13 +12,10 @@ export default function My() {
   }, []);
   useEffect(load, [load]);
 
-  const logout = async () => { await api.logout(); nav('/', { replace: true }); };
-
   return (
     <>
-      <Header back title="내 예약" right={<button className="link" onClick={logout}>로그아웃</button>} />
+      <Header back title="내 예약" />
       <main className="page">
-        {s && <p className="muted">{s.user.name}님 ({s.user.username})</p>}
         {err ? <ErrorBox message={err} onRetry={load} /> : !items ? <Spinner /> : items.length === 0 ? (
           <p className="empty">아직 예약한 티켓이 없어요.</p>
         ) : (

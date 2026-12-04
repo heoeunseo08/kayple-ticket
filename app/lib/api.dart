@@ -81,13 +81,14 @@ class Reservation {
 }
 
 class UserInfo {
-  final String id, username, name, phone;
+  final String id, username, name, phone, createdAt;
   UserInfo.fromJson(Map<String, dynamic> j)
       : id = j['id'] ?? '',
         username = j['username'] ?? '',
         name = j['name'] ?? '',
-        phone = j['phone'] ?? '';
-  Map<String, dynamic> toJson() => {'id': id, 'username': username, 'name': name, 'phone': phone};
+        phone = j['phone'] ?? '',
+        createdAt = j['createdAt'] ?? '';
+  Map<String, dynamic> toJson() => {'id': id, 'username': username, 'name': name, 'phone': phone, 'createdAt': createdAt};
 }
 
 /// 로그인 상태. 화면은 이 객체를 listen 한다.
@@ -259,6 +260,8 @@ class Api {
           retry: true,
           headers: {'Idempotency-Key': idemKey}));
 
+  static Future<UserInfo> me() async => UserInfo.fromJson(await _request('/v1/me', auth: true));
+
   static Future<List<Reservation>> myReservations() async =>
       ((await _request('/v1/me/reservations', auth: true))['items'] as List).map((e) => Reservation.fromJson(e)).toList();
 }
@@ -276,3 +279,12 @@ String kst(String iso, {bool year = false}) {
 }
 
 const statusLabel = {'ON_SALE': '판매 중', 'SOLD_OUT': '매진', 'COMING_SOON': '오픈 예정'};
+
+/// 01012345678 → 010-****-5678
+String maskPhone(String p) => p.length == 11 ? '${p.substring(0, 3)}-****-${p.substring(7)}' : p;
+
+/// UTC → 한국 날짜 2026.12.01
+String kstDate(String iso) {
+  final d = DateTime.parse(iso).toUtc().add(const Duration(hours: 9));
+  return '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
+}

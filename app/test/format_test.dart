@@ -50,6 +50,16 @@ void main() {
     });
   });
 
+  group('maskPhone() 연락처 가리기', () {
+    test('11자리는 가운데 4자리를 가린다', () => expect(maskPhone('01012345678'), '010-****-5678'));
+    test('11자리가 아니면 그대로 둔다', () => expect(maskPhone('0101234'), '0101234'));
+  });
+
+  group('kstDate() 가입일', () {
+    test('UTC 01:02 → 같은 날', () => expect(kstDate('2026-12-01T01:02:03Z'), '2026.12.01'));
+    test('UTC 15:00 은 한국 다음 날', () => expect(kstDate('2026-12-31T15:00:00Z'), '2027.01.01'));
+  });
+
   group('statusLabel 티켓 상태 이름', () {
     test('API 상태 코드를 한국어로 바꾼다', () {
       expect(statusLabel['ON_SALE'], '판매 중');

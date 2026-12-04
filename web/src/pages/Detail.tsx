@@ -3,6 +3,8 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { api, ApiError, kst, won, type TicketDetail } from '../api';
 import { Badge, ErrorBox, Header, Poster, Spinner } from '../ui';
 import { getSession } from '../api';
+import { Link } from 'react-router-dom';
+import { useSession } from '../useSession';
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -12,6 +14,7 @@ export default function Detail() {
   const loc = useLocation();
   // 선택한 회차/매수는 URL 에 둔다 → 로그인·회원가입 뒤 돌아와도 그대로 남아 있음
   const [sp, setSp] = useSearchParams();
+  const session = useSession();
   const showId = sp.get('show');
   const qty = Math.max(1, Number(sp.get('qty')) || 1);
 
@@ -74,7 +77,7 @@ export default function Detail() {
 
   return (
     <>
-      <Header back title="티켓 상세" />
+      <Header back title="티켓 상세" right={session ? <Link to="/profile" className="link">내 프로필</Link> : null} />
       <main className="page with-bar">
         <div className="detail-top">
           <Poster url={t.posterUrl} title={t.title} className="big" />

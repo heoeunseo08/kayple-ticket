@@ -39,7 +39,7 @@ export default function Home() {
 
   return (
     <>
-      <Header right={s ? <Link to="/my" className="link">내 예약</Link> : <Link to="/login" className="link">로그인</Link>} />
+      <Header right={s ? <Link to="/profile" className="link">내 프로필</Link> : <Link to="/login" className="link">로그인</Link>} />
       <main className="page">
         <section>
           <h2 className="sec">지금 인기 있는 티켓</h2>

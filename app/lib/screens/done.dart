@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../api.dart';
 import '../widgets.dart';
-import 'my.dart';
+import 'profile.dart';
 
 class DoneScreen extends StatelessWidget {
   final Reservation reservation;
@@ -45,8 +45,8 @@ class DoneScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         FilledButton(
-          onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MyScreen())),
-          child: const Text('내 예약 보기'),
+          onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ProfileScreen())),
+          child: const Text('내 프로필 보기'),
         ),
         const SizedBox(height: 8),
         OutlinedButton(

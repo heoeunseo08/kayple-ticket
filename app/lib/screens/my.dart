@@ -28,20 +28,14 @@ class _MyState extends State<MyScreen> {
     }
   }
 
-  Future<void> _logout() async {
-    await Api.logout();
-    if (mounted) Navigator.popUntil(context, (r) => r.isFirst);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final u = Session.instance.user;
+    // 내 프로필 → 내 예약. 로그아웃은 프로필 화면에 있다.
     return Scaffold(
-      appBar: AppBar(title: const Text('내 예약'), actions: [TextButton(onPressed: _logout, child: const Text('로그아웃'))]),
+      appBar: AppBar(title: const Text('내 예약')),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(16), children: [
-          if (u != null) Text('${u.name}님 (${u.username})', style: muted.copyWith(fontSize: 14)),
           if (err != null)
             ErrorBox(err!, onRetry: Session.instance.loggedIn ? _load : null)
           else if (items == null)

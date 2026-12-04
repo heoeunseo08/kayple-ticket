@@ -3,7 +3,7 @@ import '../api.dart';
 import '../widgets.dart';
 import 'detail.dart';
 import 'login.dart';
-import 'my.dart';
+import 'profile.dart';
 
 const _cats = [('', '전체'), ('CONCERT', '콘서트'), ('MUSICAL', '뮤지컬'), ('EXHIBITION', '전시'), ('SPORTS', '스포츠')];
 
@@ -85,8 +85,8 @@ class _HomeState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => s.loggedIn ? const MyScreen() : const LoginScreen())),
-            child: Text(s.loggedIn ? '내 예약' : '로그인'),
+                MaterialPageRoute(builder: (_) => s.loggedIn ? const ProfileScreen() : const LoginScreen())),
+            child: Text(s.loggedIn ? '내 프로필' : '로그인'),
           ),
         ],
       ),

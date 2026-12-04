@@ -73,7 +73,7 @@ String totalPrice(WidgetTester t) {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('비회원 예약 → 회원가입 → 상세 복귀 → 예약 완료 → 내 예약 → 로그아웃', (t) async {
+  testWidgets('비회원 예약 → 회원가입 → 상세 복귀 → 예약 완료 → 내 프로필 → 내 예약 → 로그아웃', (t) async {
     // 이전 실행의 로그인 정보를 지우고 비회원으로 시작
     await Session.instance.load();
     await Session.instance.clear();
@@ -152,18 +152,23 @@ void main() {
     expect(find.text(totalBefore), findsOneWidget, reason: '결제 금액이 상세의 총 결제 금액과 같다');
     expect(find.textContaining('rsv_'), findsOneWidget, reason: '예약 번호');
 
-    // 8. 내 예약
-    await tapOn(t, find.widgetWithText(FilledButton, '내 예약 보기'));
+    // 8. 내 프로필 → 내 예약
+    await tapOn(t, find.widgetWithText(FilledButton, '내 프로필 보기'));
+    await waitFor(t, find.text('@$username'), what: '프로필의 아이디');
+    expect(find.text('테스트'), findsOneWidget);
+    await waitFor(t, find.textContaining('예약 1건'), what: '프로필의 예약 요약');
+    await tapOn(t, find.widgetWithText(ListTile, '내 예약'));
     await waitFor(t, find.text('예약 확정'));
-    expect(find.text('테스트님 ($username)'), findsOneWidget);
     expect(find.text(ticketTitle), findsOneWidget);
 
-    // 9. 로그아웃 → 메인, 다시 비회원
-    await tapOn(t, find.widgetWithText(TextButton, '로그아웃'));
+    // 9. 내 예약 → 뒤로 프로필 → 로그아웃 → 메인, 다시 비회원
+    await t.pageBack();
+    await waitFor(t, find.widgetWithText(OutlinedButton, '로그아웃'), what: '프로필의 로그아웃 버튼');
+    await tapOn(t, find.widgetWithText(OutlinedButton, '로그아웃'));
     // 메인은 아까 스크롤한 위치 그대로일 수 있어 제목 대신 오른쪽 위 버튼으로 확인
     await waitFor(t, find.widgetWithText(TextButton, '로그인'), what: '메인의 로그인 버튼');
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('내 예약'), findsNothing);
+    expect(find.text('내 프로필'), findsNothing);
     expect(Session.instance.loggedIn, isFalse);
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

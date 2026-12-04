@@ -32,7 +32,7 @@ export default function Done() {
                 <dt>결제 금액</dt><dd className="price">{won(r.totalPrice)}</dd>
               </dl>
             </div>
-            <Link to="/my" replace className="btn full">내 예약 보기</Link>
+            <Link to="/profile" replace className="btn full">내 프로필 보기</Link>
             <Link to="/" replace className="btn ghost full">홈으로</Link>
           </>
         )}

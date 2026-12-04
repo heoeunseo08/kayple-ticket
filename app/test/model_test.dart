@@ -120,8 +120,12 @@ void main() {
 
   group('UserInfo', () {
     test('fromJson → toJson 이 같은 값을 돌려준다', () {
-      final j = {'id': 'usr_1', 'username': 'gildong', 'name': '홍길동', 'phone': '01012345678'};
+      final j = {'id': 'usr_1', 'username': 'gildong', 'name': '홍길동', 'phone': '01012345678', 'createdAt': '2026-12-01T01:02:03Z'};
       expect(UserInfo.fromJson(j).toJson(), j);
+    });
+    test('createdAt 이 없던 예전 저장 데이터도 읽는다 (빈 문자열)', () {
+      final u = UserInfo.fromJson({'id': 'usr_1', 'username': 'gildong', 'name': '홍길동', 'phone': '01012345678'});
+      expect(u.createdAt, '');
     });
   });
 
